@@ -4,7 +4,7 @@ Train Sneak is a small, beginner-friendly 2D stealth game made with HTML, CSS, J
 
 ## Playable levels
 
-Levels 1–3 introduce the core stealth mechanics:
+Levels 1–4 introduce the core stealth mechanics:
 
 - Main menu, level selection, and responsive Canvas layout
 - Keyboard movement and collision with carriage furniture
@@ -13,6 +13,7 @@ Levels 1–3 introduce the core stealth mechanics:
 - Level 2 moving luggage carts, narrow passages, and timing-based crossings
 - Level 3 with three guards using different patrol patterns, speeds, and vision zones
 - Multiple hiding locations for breaking line of sight
+- Level 4 with rotating cameras, fast-filling restricted zones, and timed safe windows
 - HUD with level, score, timer, detection meter, player status, pause, and restart controls
 - Timer counts up by default and counts down when a level defines a time limit
 - Win score rewards time and stealth: faster escapes and lower detection earn more points
@@ -22,7 +23,7 @@ Levels 1–3 introduce the core stealth mechanics:
 - `requestAnimationFrame` game loop with delta-time updates
 - On-screen keyboard input readout for movement, Space, and Esc keys
 
-Levels 4–6, cameras, sound, and saved level progression are planned for later phases.
+Levels 5–6, sound, and saved level progression are planned for later phases.
 
 ## Run locally
 
@@ -51,6 +52,7 @@ Move into a yellow marked hiding area and press **S** to become hidden. The guar
 - `src/guard.js` — configurable waypoint patrol, vision settings, end pauses, animation, and drawing
 - `src/collision.js` — rectangle collision and movement blocking
 - `src/stealth.js` — hiding and guard vision-cone detection
+- `src/camera.js` — rotating camera patrols, vision checks, and safe-window indicators
 - `src/levels.js` — data-driven level definitions (layout, hiding spots, guards, exit, and rules)
 - `src/level.js` — train-compartment rendering
 - `src/obstacles.js` — moving luggage-cart updates, collision behavior, and drawing

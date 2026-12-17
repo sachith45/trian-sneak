@@ -3,6 +3,7 @@ import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import { createGuard, drawGuard, updateGuard } from "./guard.js";
 import { drawLevel } from "./level.js";
 import { LEVELS } from "./levels.js";
+import { createCameras, drawCameras, updateCameras } from "./camera.js";
 import {
   createMovingObstacles,
   drawMovingObstacles,
@@ -31,6 +32,7 @@ let state = GAME_STATES.MENU;
 let player = createPlayer();
 let guards = currentLevel.guards.map((config) => createGuard(config));
 let movingObstacles = createMovingObstacles(currentLevel.movingObstacles);
+let cameras = createCameras(currentLevel.cameras ?? []);
 let elapsed = 0;
 let score = 0;
 let detection = 0;
@@ -52,6 +54,7 @@ function startLevel(level = currentLevel) {
   player = createPlayer();
   guards = currentLevel.guards.map((config) => createGuard(config));
   movingObstacles = createMovingObstacles(currentLevel.movingObstacles);
+  cameras = createCameras(currentLevel.cameras ?? []);
   elapsed = 0;
   detection = 0;
   score = 0;
@@ -194,6 +197,7 @@ function update(deltaTime) {
   }
 
   updateMovingObstacles(movingObstacles, deltaTime, player);
+  updateCameras(cameras, deltaTime);
   updatePlayer(player, {
     left: isDown("KeyA", "ArrowLeft"),
     right: isDown("KeyD", "ArrowRight"),
@@ -211,6 +215,9 @@ function update(deltaTime) {
     guards,
     currentLevel.hidingSpots,
     deltaTime,
+    cameras,
+    currentLevel.restrictedZones ?? [],
+    currentLevel.rules.restrictedZoneFillRate,
   );
 
   if (detection >= currentLevel.rules.detectionLimit) {
@@ -235,6 +242,7 @@ function drawOverlay(title, subtitle) {
 function draw() {
   drawLevel(context, currentLevel, sceneTime);
   drawMovingObstacles(context, movingObstacles);
+  drawCameras(context, cameras);
   guards.forEach((guard) => drawVisionCone(context, guard));
   guards.forEach((guard) => drawGuard(context, guard));
   drawPlayer(context, player);
