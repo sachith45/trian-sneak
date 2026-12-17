@@ -242,6 +242,7 @@ function update(deltaTime) {
   }
   if (state !== GAME_STATES.PLAYING) return;
 
+  introTimer = Math.max(0, introTimer - deltaTime);
   elapsed += deltaTime;
   if (Number.isFinite(activeTimeLimit) && elapsed >= activeTimeLimit) {
     finishLevel(GAME_STATES.LOSE, "TIME RAN OUT");
@@ -254,7 +255,10 @@ function update(deltaTime) {
   if (wasPressed("KeyS")) {
     const changed = toggleHiding(player, currentLevel.hidingSpots);
     if (!changed) message = "Move into a marked HIDE area first.";
-    else message = player.hidden ? "Hidden in cover." : "";
+    else {
+      message = player.hidden ? "Hidden in cover." : "";
+      audio.play("hide");
+    }
   }
   if (wasPressed("Space")) {
     const target = findNearbyInteractable();
@@ -263,17 +267,21 @@ function update(deltaTime) {
 
   updateMovingObstacles(movingObstacles, deltaTime, player);
   updateCameras(cameras, deltaTime);
+  const previousX = player.x;
+  const previousY = player.y;
   updatePlayer(player, {
     left: isDown("KeyA", "ArrowLeft"),
     right: isDown("KeyD", "ArrowRight"),
     up: isDown("KeyW", "ArrowUp") && !overlaps(player, currentLevel.exit),
     down: isDown("ArrowDown"),
   }, deltaTime, currentLevel, movingObstacles);
+  audio.updateFootsteps(player.x !== previousX || player.y !== previousY, deltaTime);
   if (wasPressed("KeyW") && overlaps(player, currentLevel.exit)) {
     finishAtExit();
     return;
   }
   guards.forEach((guard) => updateGuard(guard, deltaTime));
+  const previousDetection = detection;
   detection = updateDetectionMeter(
     detection,
     player,
@@ -285,6 +293,10 @@ function update(deltaTime) {
     currentLevel.rules.restrictedZoneFillRate,
   );
 
+  if (previousDetection === 0 && detection > 0) {
+    audio.play("alert");
+    shakeTimer = 0.3;
+  }
   if (detection >= currentLevel.rules.detectionLimit) {
     finishLevel(GAME_STATES.LOSE);
     return;
@@ -304,7 +316,34 @@ function drawOverlay(title, subtitle) {
   context.textAlign = "left";
 }
 
+function drawLevelIntro() {
+  const fadeIn = Math.min(1, introTimer / 0.35);
+  context.save();
+  context.globalAlpha = fadeIn;
+  context.fillStyle = "rgba(8, 13, 17, 0.88)";
+  context.fillRect(150, 12, 660, 62);
+  context.strokeStyle = "#b08a50";
+  context.strokeRect(150, 12, 660, 62);
+  context.textAlign = "center";
+  context.fillStyle = "#f3c96b";
+  context.font = "bold 15px monospace";
+  context.fillText(`LEVEL ${currentLevel.id} · ${currentLevel.name.toUpperCase()}`, 480, 36);
+  context.fillStyle = "#d5dfe0";
+  context.font = "11px monospace";
+  context.fillText(currentLevel.description, 480, 57, 630);
+  context.restore();
+}
+
 function draw() {
+  context.save();
+  if (shakeTimer > 0) {
+    const strength = (shakeTimer / 0.3) * 4;
+    context.translate(
+      Math.sin(sceneTime * 83) * strength,
+      Math.cos(sceneTime * 97) * strength,
+    );
+  }
+
   drawLevel(context, currentLevel, sceneTime);
   drawMovingObstacles(context, movingObstacles);
   if (currentLevel.rules.nightMode) {
@@ -385,10 +424,19 @@ function draw() {
   if (state === GAME_STATES.PLAYING) {
     const nearbyTarget = findNearbyInteractable();
     if (nearbyTarget) drawInteractionPrompt(nearbyTarget);
+    if (introTimer > 0) drawLevelIntro();
   }
 
   if (debugCollision) {
     drawCollisionDebug(context, currentLevel, player, movingObstacles);
+  }
+
+  context.restore();
+  if (transitionFade > 0) {
+    context.save();
+    context.fillStyle = `rgba(2, 5, 10, ${transitionFade})`;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.restore();
   }
 }
 
@@ -396,6 +444,8 @@ function frame(timestamp) {
   const deltaTime = lastFrame === 0 ? 0 : Math.min((timestamp - lastFrame) / 1000, 0.05);
   lastFrame = timestamp;
   sceneTime += deltaTime;
+  transitionFade = Math.max(0, transitionFade - deltaTime * 2.8);
+  shakeTimer = Math.max(0, shakeTimer - deltaTime);
   update(deltaTime);
   draw();
 
@@ -419,6 +469,7 @@ ui.elements.play.addEventListener("click", startLatestUnlockedLevel);
 ui.elements.menuLevelSelect.addEventListener("click", showLevelSelect);
 ui.elements.controls.addEventListener("click", showControls);
 ui.elements.back.addEventListener("click", returnToMenu);
+ui.elements.mute.addEventListener("click", () => ui.setMuted(audio.toggleMute()));
 ui.elements.start.addEventListener("click", showLevelSelect);
 ui.elements.restart.addEventListener("click", () => startLevel());
 ui.elements.retry.addEventListener("click", () => startLevel());
