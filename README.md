@@ -1,6 +1,6 @@
 # Train Sneak
 
-Train Sneak is a small, beginner-friendly 2D stealth game made with HTML, CSS, JavaScript, and the HTML5 Canvas. Sneak through a train carriage, use marked cover to hide, avoid a patrolling guard, and reach the exit.
+Train Sneak is a small, beginner-friendly 2D stealth game made with HTML, CSS, JavaScript, and the HTML5 Canvas. Sneak through train compartments, hide in marked cover, avoid guards and cameras, and reach the exit.
 
 ## Playable levels
 
@@ -53,7 +53,7 @@ Move into a yellow marked hiding area and press **S** to become hidden. The guar
 - `src/collision.js` — rectangle collision and movement blocking
 - `src/stealth.js` — hiding and guard vision-cone detection
 - `src/camera.js` — rotating camera patrols, vision checks, and safe-window indicators
-- `src/levels.js` — data-driven level definitions (layout, hiding spots, guards, exit, and rules)
+- `src/levels.js` — data-driven level definitions (layout, hiding spots, guards, cameras, restricted zones, exit, and rules)
 - `src/level.js` — train-compartment rendering
 - `src/obstacles.js` — moving luggage-cart updates, collision behavior, and drawing
 - `src/ui.js` — HUD and button updates
