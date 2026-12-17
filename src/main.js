@@ -3,6 +3,11 @@ import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import { createGuard, drawGuard, updateGuard } from "./guard.js";
 import { drawLevel } from "./level.js";
 import { LEVELS } from "./levels.js";
+import {
+  createMovingObstacles,
+  drawMovingObstacles,
+  updateMovingObstacles,
+} from "./obstacles.js";
 import { drawVisionCone, toggleHiding, updateDetectionMeter } from "./stealth.js";
 import { createUI } from "./ui.js";
 import { drawCollisionDebug, overlaps } from "./collision.js";
@@ -12,7 +17,7 @@ const context = canvas.getContext("2d");
 if (!context) throw new Error("This browser does not support the canvas drawing context.");
 
 const ui = createUI();
-const FIRST_LEVEL = LEVELS[0];
+let currentLevel = LEVELS[0];
 const GAME_STATES = {
   MENU: "menu",
   LEVEL_SELECT: "levelSelect",
@@ -24,7 +29,8 @@ const GAME_STATES = {
 
 let state = GAME_STATES.MENU;
 let player = createPlayer();
-let guards = FIRST_LEVEL.guards.map((config) => createGuard(config));
+let guards = currentLevel.guards.map((config) => createGuard(config));
+let movingObstacles = createMovingObstacles(currentLevel.movingObstacles);
 let elapsed = 0;
 let score = 0;
 let detection = 0;
@@ -38,17 +44,19 @@ function setState(nextState) {
     throw new Error(`Unknown game state: ${nextState}`);
   }
   state = nextState;
-  ui.setGameState(state);
+  ui.setGameState(state, currentLevel.id < LEVELS.length, LEVELS.length > 1);
 }
 
-function startLevel() {
+function startLevel(level = currentLevel) {
+  currentLevel = level;
   player = createPlayer();
-  guards = FIRST_LEVEL.guards.map((config) => createGuard(config));
+  guards = currentLevel.guards.map((config) => createGuard(config));
+  movingObstacles = createMovingObstacles(currentLevel.movingObstacles);
   elapsed = 0;
   detection = 0;
   score = 0;
   message = "";
-  FIRST_LEVEL.exit.open = false;
+  currentLevel.exit.open = false;
   setState(GAME_STATES.PLAYING);
 }
 
@@ -56,13 +64,19 @@ function handlePrimaryAction() {
   if (state === GAME_STATES.MENU || state === GAME_STATES.WIN || state === GAME_STATES.LOSE) {
     setState(GAME_STATES.LEVEL_SELECT);
   } else if (state === GAME_STATES.LEVEL_SELECT) {
-    startLevel();
+    startLevel(LEVELS[0]);
   }
 }
 
 function handleNext() {
   if (state !== GAME_STATES.WIN) return;
-  message = "The next compartment is not available yet. Choose Level 1 to replay.";
+  const currentIndex = LEVELS.indexOf(currentLevel);
+  const nextLevel = LEVELS[currentIndex + 1];
+  if (nextLevel) {
+    startLevel(nextLevel);
+    return;
+  }
+  message = "All available compartments cleared. Choose a level to replay.";
   setState(GAME_STATES.LEVEL_SELECT);
 }
 
@@ -79,7 +93,7 @@ function finishLevel(nextState, reason) {
     ? "COMPARTMENT CLEARED!"
     : reason || "SPOTTED BY THE GUARD";
   if (nextState === GAME_STATES.WIN) {
-    const timeLimit = FIRST_LEVEL.rules.timeLimit;
+    const timeLimit = currentLevel.rules.timeLimit;
     const timeBonus = Number.isFinite(timeLimit)
       ? Math.floor(Math.max(0, timeLimit - elapsed)) * 10
       : Math.max(0, 300 - Math.floor(elapsed));
@@ -89,7 +103,7 @@ function finishLevel(nextState, reason) {
   setState(nextState);
   if (nextState === GAME_STATES.WIN) {
     window.dispatchEvent(new CustomEvent("level-complete", {
-      detail: { level: FIRST_LEVEL.id, score },
+      detail: { level: currentLevel.id, score },
     }));
   }
 }
@@ -100,7 +114,7 @@ function findNearbyInteractable() {
   let nearest = null;
   let nearestDistance = Infinity;
 
-  for (const target of FIRST_LEVEL.layout.interactables) {
+  for (const target of currentLevel.layout.interactables) {
     const closestX = Math.max(target.x, Math.min(playerX, target.x + target.width));
     const closestY = Math.max(target.y, Math.min(playerY, target.y + target.height));
     const distance = Math.hypot(playerX - closestX, playerY - closestY);
@@ -114,8 +128,8 @@ function findNearbyInteractable() {
 
 function interactWith(target) {
   if (target.id === "exit") {
-    FIRST_LEVEL.exit.open = !FIRST_LEVEL.exit.open;
-    message = FIRST_LEVEL.exit.open
+    currentLevel.exit.open = !currentLevel.exit.open;
+    message = currentLevel.exit.open
       ? "Door unlatched. Press W at the exit to leave."
       : "Exit door closed.";
   } else if (target.id === "luggage") {
@@ -126,8 +140,8 @@ function interactWith(target) {
 function drawInteractionPrompt(target) {
   const isExit = target.id === "exit";
   const prompt = isExit
-    ? `${FIRST_LEVEL.exit.open ? "SPACE · CLOSE DOOR" : "SPACE · OPEN DOOR"}  /  ${
-      overlaps(player, FIRST_LEVEL.exit) ? "W · EXIT" : "MOVE CLOSER"
+    ? `${currentLevel.exit.open ? "SPACE · CLOSE DOOR" : "SPACE · OPEN DOOR"}  /  ${
+      overlaps(player, currentLevel.exit) ? "W · EXIT" : "MOVE CLOSER"
     }`
     : "SPACE · CHECK LUGGAGE";
   context.save();
@@ -161,16 +175,16 @@ function update(deltaTime) {
   if (state !== GAME_STATES.PLAYING) return;
 
   elapsed += deltaTime;
-  if (Number.isFinite(FIRST_LEVEL.rules.timeLimit) && elapsed >= FIRST_LEVEL.rules.timeLimit) {
+  if (Number.isFinite(currentLevel.rules.timeLimit) && elapsed >= currentLevel.rules.timeLimit) {
     finishLevel(GAME_STATES.LOSE, "TIME RAN OUT");
     return;
   }
-  if (wasPressed("KeyW") && overlaps(player, FIRST_LEVEL.exit)) {
+  if (wasPressed("KeyW") && overlaps(player, currentLevel.exit)) {
     finishLevel(GAME_STATES.WIN);
     return;
   }
   if (wasPressed("KeyS")) {
-    const changed = toggleHiding(player, FIRST_LEVEL.hidingSpots);
+    const changed = toggleHiding(player, currentLevel.hidingSpots);
     if (!changed) message = "Move into a marked HIDE area first.";
     else message = player.hidden ? "Hidden in cover." : "";
   }
@@ -179,13 +193,14 @@ function update(deltaTime) {
     if (target) interactWith(target);
   }
 
+  updateMovingObstacles(movingObstacles, deltaTime, player);
   updatePlayer(player, {
     left: isDown("KeyA", "ArrowLeft"),
     right: isDown("KeyD", "ArrowRight"),
-    up: isDown("KeyW", "ArrowUp") && !overlaps(player, FIRST_LEVEL.exit),
+    up: isDown("KeyW", "ArrowUp") && !overlaps(player, currentLevel.exit),
     down: isDown("ArrowDown"),
-  }, deltaTime, FIRST_LEVEL);
-  if (wasPressed("KeyW") && overlaps(player, FIRST_LEVEL.exit)) {
+  }, deltaTime, currentLevel, movingObstacles);
+  if (wasPressed("KeyW") && overlaps(player, currentLevel.exit)) {
     finishLevel(GAME_STATES.WIN);
     return;
   }
@@ -194,11 +209,11 @@ function update(deltaTime) {
     detection,
     player,
     guards,
-    FIRST_LEVEL.hidingSpots,
+    currentLevel.hidingSpots,
     deltaTime,
   );
 
-  if (detection >= FIRST_LEVEL.rules.detectionLimit) {
+  if (detection >= currentLevel.rules.detectionLimit) {
     finishLevel(GAME_STATES.LOSE);
     return;
   }
