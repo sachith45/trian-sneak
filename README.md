@@ -2,24 +2,25 @@
 
 Train Sneak is a small, beginner-friendly 2D stealth game made with HTML, CSS, JavaScript, and the HTML5 Canvas. Sneak through a train carriage, use marked cover to hide, avoid a patrolling guard, and reach the exit.
 
-## Phase 1
+## Playable levels
 
-This first phase contains one playable compartment and the foundations for future levels:
+Levels 1 and 2 introduce the core stealth mechanics:
 
-- Main menu and responsive Canvas layout
+- Main menu, level selection, and responsive Canvas layout
 - Keyboard movement and collision with carriage furniture
-- Three marked hiding locations
-- One patrolling guard with a visible, configurable vision cone
+- Marked hiding locations
+- Configurable guard patrols with visible vision cones
+- Level 2 moving luggage carts, narrow passages, and timing-based crossings
 - HUD with level, score, timer, detection meter, player status, pause, and restart controls
 - Timer counts up by default and counts down when a level defines a time limit
 - Win score rewards time and stealth: faster escapes and lower detection earn more points
 - ESC or the Pause button to pause and resume, plus clickable restart and retry controls
-- Win and lose screens with score and time; Next opens level selection (only Level 1 is playable in this phase)
+- Win and lose screens with score and time; Next advances to the following available level
 - Menu-to-level-select state flow and a visible game-state label
 - `requestAnimationFrame` game loop with delta-time updates
 - On-screen keyboard input readout for movement, Space, and Esc keys
 
-The other five levels, cameras, moving obstacles, sound, and saved level progression are intentionally not part of Phase 1.
+Levels 3–6, cameras, sound, and saved level progression are planned for later phases.
 
 ## Run locally
 
@@ -50,6 +51,7 @@ Move into a yellow marked hiding area and press **S** to become hidden. The guar
 - `src/stealth.js` — hiding and guard vision-cone detection
 - `src/levels.js` — data-driven level definitions (layout, hiding spots, guards, exit, and rules)
 - `src/level.js` — train-compartment rendering
+- `src/obstacles.js` — moving luggage-cart updates, collision behavior, and drawing
 - `src/ui.js` — HUD and button updates
 
 ## Technologies
