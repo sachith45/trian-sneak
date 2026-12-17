@@ -48,7 +48,8 @@ Move into a yellow marked hiding area and press **S** to become hidden. The guar
 - `src/guard.js` — configurable waypoint patrol, vision settings, end pauses, animation, and drawing
 - `src/collision.js` — rectangle collision and movement blocking
 - `src/stealth.js` — hiding and guard vision-cone detection
-- `src/level.js` — first compartment layout and drawing
+- `src/levels.js` — data-driven level definitions (layout, hiding spots, guards, exit, and rules)
+- `src/level.js` — train-compartment rendering
 - `src/ui.js` — HUD and button updates
 
 ## Technologies
@@ -57,4 +58,4 @@ HTML5, CSS3, JavaScript modules, and the Canvas 2D API. There are no external li
 
 ## Guard patrols
 
-The guard in `src/level.js` uses `waypoints`, `speed`, `pauseDuration`, and a `pattern`. The `pingPong` pattern turns around at the route ends and pauses there; `loop` follows the waypoint list and wraps to the beginning. Set `pauseAtWaypoints: true` to pause at intermediate points too.
+The guard in `src/levels.js` uses `waypoints`, `speed`, `pauseDuration`, and a `pattern`. The `pingPong` pattern turns around at the route ends and pauses there; `loop` follows the waypoint list and wraps to the beginning. Set `pauseAtWaypoints: true` to pause at intermediate points too.

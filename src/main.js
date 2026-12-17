@@ -1,7 +1,8 @@
 import { getPressedKeys, isDown, wasPressed, finishInputFrame } from "./input.js";
 import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import { createGuard, drawGuard, updateGuard } from "./guard.js";
-import { FIRST_LEVEL, drawLevel } from "./level.js";
+import { drawLevel } from "./level.js";
+import { LEVELS } from "./levels.js";
 import { drawVisionCone, toggleHiding, updateDetectionMeter } from "./stealth.js";
 import { createUI } from "./ui.js";
 import { drawCollisionDebug, overlaps } from "./collision.js";
@@ -11,6 +12,7 @@ const context = canvas.getContext("2d");
 if (!context) throw new Error("This browser does not support the canvas drawing context.");
 
 const ui = createUI();
+const FIRST_LEVEL = LEVELS[0];
 const GAME_STATES = {
   MENU: "menu",
   LEVEL_SELECT: "levelSelect",
@@ -77,7 +79,7 @@ function finishLevel(nextState, reason) {
     ? "COMPARTMENT CLEARED!"
     : reason || "SPOTTED BY THE GUARD";
   if (nextState === GAME_STATES.WIN) {
-    const timeLimit = FIRST_LEVEL.timeLimit;
+    const timeLimit = FIRST_LEVEL.rules.timeLimit;
     const timeBonus = Number.isFinite(timeLimit)
       ? Math.floor(Math.max(0, timeLimit - elapsed)) * 10
       : Math.max(0, 300 - Math.floor(elapsed));
@@ -98,7 +100,7 @@ function findNearbyInteractable() {
   let nearest = null;
   let nearestDistance = Infinity;
 
-  for (const target of FIRST_LEVEL.interactables) {
+  for (const target of FIRST_LEVEL.layout.interactables) {
     const closestX = Math.max(target.x, Math.min(playerX, target.x + target.width));
     const closestY = Math.max(target.y, Math.min(playerY, target.y + target.height));
     const distance = Math.hypot(playerX - closestX, playerY - closestY);
@@ -159,7 +161,7 @@ function update(deltaTime) {
   if (state !== GAME_STATES.PLAYING) return;
 
   elapsed += deltaTime;
-  if (Number.isFinite(FIRST_LEVEL.timeLimit) && elapsed >= FIRST_LEVEL.timeLimit) {
+  if (Number.isFinite(FIRST_LEVEL.rules.timeLimit) && elapsed >= FIRST_LEVEL.rules.timeLimit) {
     finishLevel(GAME_STATES.LOSE, "TIME RAN OUT");
     return;
   }
@@ -168,7 +170,7 @@ function update(deltaTime) {
     return;
   }
   if (wasPressed("KeyS")) {
-    const changed = toggleHiding(player, FIRST_LEVEL.hideSpots);
+    const changed = toggleHiding(player, FIRST_LEVEL.hidingSpots);
     if (!changed) message = "Move into a marked HIDE area first.";
     else message = player.hidden ? "Hidden in cover." : "";
   }
@@ -192,11 +194,11 @@ function update(deltaTime) {
     detection,
     player,
     guards,
-    FIRST_LEVEL.hideSpots,
+    FIRST_LEVEL.hidingSpots,
     deltaTime,
   );
 
-  if (detection >= 100) {
+  if (detection >= FIRST_LEVEL.rules.detectionLimit) {
     finishLevel(GAME_STATES.LOSE);
     return;
   }
@@ -233,12 +235,12 @@ function draw() {
     context.fillStyle = "#f3d982";
     context.font = "bold 15px monospace";
     context.textAlign = "center";
-    context.fillText("1  ·  FIRST CLASS", canvas.width / 2, 302);
+    context.fillText(`${FIRST_LEVEL.id}  ·  ${FIRST_LEVEL.displayName.toUpperCase()}`, canvas.width / 2, 302);
     context.textAlign = "left";
   } else if (state === GAME_STATES.PAUSED) {
     drawOverlay("PAUSED", "Press Esc or choose Resume to continue.");
   } else if (state === GAME_STATES.WIN || state === GAME_STATES.LOSE) {
-    const timeLimit = FIRST_LEVEL.timeLimit;
+    const timeLimit = FIRST_LEVEL.rules.timeLimit;
     const resultTime = Number.isFinite(timeLimit) ? Math.max(0, timeLimit - elapsed) : elapsed;
     const totalSeconds = Math.floor(resultTime);
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
@@ -283,11 +285,11 @@ function frame(timestamp) {
 
   const status = player.hidden ? "Hidden" : detection > 0 ? "Detected" : "Visible";
   ui.update({
-    levelNumber: 1,
-    levelName: FIRST_LEVEL.name,
+    levelNumber: FIRST_LEVEL.id,
+    levelName: FIRST_LEVEL.displayName,
     score,
     elapsed,
-    timeLimit: FIRST_LEVEL.timeLimit,
+    timeLimit: FIRST_LEVEL.rules.timeLimit,
     detection,
     state,
     status,

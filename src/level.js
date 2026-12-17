@@ -1,35 +1,3 @@
-export const FIRST_LEVEL = {
-  name: "First Class",
-  playBounds: { x: 28, y: 118, width: 904, height: 384, solid: true },
-  exit: { x: 890, y: 277, width: 42, height: 104, solid: false, open: false },
-  interactables: [
-    { id: "luggage", x: 374, y: 388, width: 92, height: 67, range: 88, solid: false },
-    { id: "exit", x: 876, y: 260, width: 66, height: 136, range: 96, solid: false },
-  ],
-  guards: [
-    {
-      startX: 405,
-      startY: 300,
-      speed: 74,
-      pauseDuration: 0.8,
-      pattern: "pingPong",
-      visionRange: 245,
-      visionAngle: 75,
-      waypoints: [{ x: 350, y: 300 }, { x: 635, y: 300 }],
-    },
-  ],
-  obstacles: [
-    { x: 188, y: 179, width: 148, height: 66, type: "seat", solid: true },
-    { x: 374, y: 388, width: 92, height: 67, type: "luggage", solid: true },
-    { x: 698, y: 175, width: 116, height: 69, type: "seat", solid: true },
-  ],
-  hideSpots: [
-    { x: 178, y: 247, width: 168, height: 90, type: "seat", solid: false },
-    { x: 368, y: 290, width: 104, height: 92, type: "luggage", solid: false },
-    { x: 688, y: 246, width: 136, height: 90, type: "seat", solid: false },
-  ],
-};
-
 function drawNightLandscape(context, x, y, width, height, sceneTime, windowIndex) {
   const tileWidth = 256;
   const offset = (sceneTime * 22 + windowIndex * 61) % tileWidth;
@@ -241,7 +209,7 @@ export function drawLevel(context, level, sceneTime = 0) {
   context.fillRect(25, 159, 2, 325);
   context.fillRect(933, 159, 2, 325);
 
-  for (const spot of level.hideSpots) {
+  for (const spot of level.hidingSpots) {
     context.fillStyle = "#d7c66a";
     context.globalAlpha = 0.11;
     context.fillRect(spot.x, spot.y, spot.width, spot.height);
@@ -255,13 +223,13 @@ export function drawLevel(context, level, sceneTime = 0) {
     context.fillText("HIDE", spot.x + 7, spot.y + 16);
   }
 
-  for (const obstacle of level.obstacles) {
+  for (const obstacle of level.layout.obstacles) {
     if (obstacle.type === "seat") drawSeat(context, obstacle);
     else drawLuggage(context, obstacle);
   }
 
   context.fillStyle = "#182129";
-  context.fillRect(876, 260, 66, 136);
+  context.fillRect(level.layout.interactables.find((target) => target.id === "exit").x, 260, 66, 136);
   context.fillStyle = "#6b7779";
   context.fillRect(881, 265, 55, 126);
   context.fillStyle = "#193b32";

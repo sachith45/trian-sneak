@@ -36,7 +36,7 @@ export function updatePlayer(player, input, deltaTime, level) {
     if (dx !== 0) player.facing = Math.sign(dx);
     const previousX = player.x;
     const previousY = player.y;
-    moveWithCollisions(player, dx, dy, level.obstacles, level.playBounds);
+    moveWithCollisions(player, dx, dy, level.layout.obstacles, level.layout.playBounds);
     if (player.x !== previousX || player.y !== previousY) {
       player.walkTime += deltaTime * 10;
       player.idleTime = 0;
