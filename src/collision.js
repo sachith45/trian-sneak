@@ -50,6 +50,10 @@ export function drawCollisionDebug(context, level, player, movingObstacles = [])
     drawDebugBox(context, hideSpot, "HIDE · NON-SOLID", "#7ce6a5", true);
   }
 
+  for (const zone of level.restrictedZones ?? []) {
+    drawDebugBox(context, zone, "RESTRICTED", "#ff8b70", true);
+  }
+
   drawDebugBox(context, level.exit, "EXIT · NON-SOLID", "#a9f27d", true);
   drawDebugBox(context, player, "PLAYER AABB", "#ffe27a");
 }

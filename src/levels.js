@@ -270,4 +270,4 @@ export const LEVELS = [
       detectionLimit: 100,
     },
   },
-];
+].sort((firstLevel, secondLevel) => firstLevel.id - secondLevel.id);

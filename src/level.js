@@ -135,6 +135,17 @@ function drawDoor(context, x, y, width, height) {
   context.fillRect(x - 7, y + height - 4, width + 14, 6);
 }
 
+function drawPartition(context, obstacle) {
+  context.fillStyle = "#141d25";
+  context.fillRect(obstacle.x - 3, obstacle.y, obstacle.width + 6, obstacle.height);
+  context.fillStyle = "#515e65";
+  context.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+  context.fillStyle = "#758187";
+  context.fillRect(obstacle.x + 3, obstacle.y, 3, obstacle.height);
+  context.fillStyle = "#252f37";
+  context.fillRect(obstacle.x + obstacle.width - 4, obstacle.y, 4, obstacle.height);
+}
+
 function drawSeat(context, obstacle) {
   context.fillStyle = "#302c2c";
   context.fillRect(obstacle.x - 6, obstacle.y + obstacle.height - 3, obstacle.width + 12, 9);
@@ -209,6 +220,20 @@ export function drawLevel(context, level, sceneTime = 0) {
   context.fillRect(25, 159, 2, 325);
   context.fillRect(933, 159, 2, 325);
 
+  for (const zone of level.restrictedZones ?? []) {
+    context.fillStyle = "#c34f43";
+    context.globalAlpha = 0.16;
+    context.fillRect(zone.x, zone.y, zone.width, zone.height);
+    context.globalAlpha = 1;
+    context.strokeStyle = "#df6c5a";
+    context.setLineDash([6, 4]);
+    context.strokeRect(zone.x + 1, zone.y + 1, zone.width - 2, zone.height - 2);
+    context.setLineDash([]);
+    context.fillStyle = "#f08c76";
+    context.font = "bold 10px monospace";
+    context.fillText("RESTRICTED", zone.x + 6, zone.y + 14);
+  }
+
   for (const spot of level.hidingSpots) {
     context.fillStyle = "#d7c66a";
     context.globalAlpha = 0.11;
@@ -225,7 +250,12 @@ export function drawLevel(context, level, sceneTime = 0) {
 
   for (const obstacle of level.layout.obstacles) {
     if (obstacle.type === "seat") drawSeat(context, obstacle);
+    else if (obstacle.type === "partition") drawPartition(context, obstacle);
     else drawLuggage(context, obstacle);
+  }
+
+  for (const door of level.layout.doors ?? []) {
+    drawDoor(context, door.x, door.y, door.width, door.height);
   }
 
   const exitDoor = level.layout.interactables.find((target) => target.id === "exit");
