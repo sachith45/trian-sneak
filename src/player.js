@@ -59,8 +59,14 @@ export function drawPlayer(context, player) {
   const top = Math.round(y + (isWalking ? walkFrame : idleBob));
 
   if (player.hidden) {
-    context.fillStyle = "#182129";
-    context.fillRect(x + 4, top + 28, 17, 4);
+    context.save();
+    context.globalAlpha = 0.48;
+    context.fillStyle = "#080d12";
+    context.fillRect(x + 2, top + 29, 21, 4);
+    context.globalAlpha = 0.25;
+    context.fillRect(x + 5, top + 27, 15, 5);
+    context.restore();
+
     context.fillStyle = "#c69f77";
     context.fillRect(x + 7, top + 12, 12, 11);
     context.fillStyle = "#302a2a";

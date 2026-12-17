@@ -1,17 +1,26 @@
 import { overlaps } from "./collision.js";
 
+function getPlayerCenter(player) {
+  return {
+    x: player.x + player.width / 2,
+    y: player.y + player.height / 2,
+    width: 1,
+    height: 1,
+  };
+}
+
+function isInsideHidingSpot(player, hideSpots) {
+  const playerCenter = getPlayerCenter(player);
+  return hideSpots.some((area) => overlaps(playerCenter, area));
+}
+
 export function toggleHiding(player, hideSpots) {
   if (player.hidden) {
     player.hidden = false;
     return true;
   }
 
-  const playerCenter = {
-    x: player.x + player.width / 2,
-    y: player.y + player.height / 2,
-    width: 1,
-    height: 1,
-  };
+  const playerCenter = getPlayerCenter(player);
   const spot = hideSpots.find((area) => overlaps(playerCenter, area));
   if (!spot) return false;
 
@@ -21,8 +30,8 @@ export function toggleHiding(player, hideSpots) {
   return true;
 }
 
-export function measureDetection(player, guard) {
-  if (player.hidden) return 0;
+export function measureDetection(player, guard, hideSpots = []) {
+  if (player.hidden && isInsideHidingSpot(player, hideSpots)) return 0;
 
   const playerX = player.x + player.width / 2;
   const playerY = player.y + player.height / 2;

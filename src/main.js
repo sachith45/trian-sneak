@@ -96,7 +96,7 @@ function update(deltaTime) {
     down: isDown("ArrowDown"),
   }, deltaTime, FIRST_LEVEL);
   updateGuard(guard, deltaTime);
-  detection = measureDetection(player, guard);
+  detection = measureDetection(player, guard, FIRST_LEVEL.hideSpots);
 
   if (detection >= 100) {
     finishLevel(GAME_STATES.LOSE);
