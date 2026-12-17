@@ -13,7 +13,8 @@ This first phase contains one playable compartment and the foundations for futur
 - HUD with level, score, timer, detection meter, player status, pause, and restart controls
 - Timer counts up by default and counts down when a level defines a time limit
 - Win score rewards time and stealth: faster escapes and lower detection earn more points
-- Pause, restart, win, and lose states
+- ESC or the Pause button to pause and resume, plus clickable restart and retry controls
+- Win and lose screens with score and time; Next opens level selection (only Level 1 is playable in this phase)
 - Menu-to-level-select state flow and a visible game-state label
 - `requestAnimationFrame` game loop with delta-time updates
 - On-screen keyboard input readout for movement, Space, and Esc keys

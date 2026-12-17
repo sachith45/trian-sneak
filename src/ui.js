@@ -11,6 +11,8 @@ export function createUI() {
     start: document.querySelector("#start-button"),
     pause: document.querySelector("#pause-button"),
     restart: document.querySelector("#restart-button"),
+    retry: document.querySelector("#retry-button"),
+    next: document.querySelector("#next-button"),
   };
 
   return {
@@ -27,6 +29,10 @@ export function createUI() {
       elements.pause.disabled = state !== "playing" && state !== "paused";
       elements.pause.textContent = state === "paused" ? "Resume" : "Pause";
       elements.restart.disabled = state === "menu" || state === "levelSelect";
+      const isResult = state === "win" || state === "lose";
+      elements.restart.hidden = isResult;
+      elements.retry.hidden = !isResult;
+      elements.next.hidden = state !== "win";
       elements.gameState.textContent = state;
     },
     update({ levelNumber, levelName, score, elapsed, timeLimit, detection, state, status, pressedKeys }) {

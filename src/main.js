@@ -58,6 +58,12 @@ function handlePrimaryAction() {
   }
 }
 
+function handleNext() {
+  if (state !== GAME_STATES.WIN) return;
+  message = "The next compartment is not available yet. Choose Level 1 to replay.";
+  setState(GAME_STATES.LEVEL_SELECT);
+}
+
 function pauseGame() {
   if (state === GAME_STATES.PLAYING) {
     setState(GAME_STATES.PAUSED);
@@ -223,7 +229,7 @@ function draw() {
     context.fillText("Choose a level to begin", canvas.width / 2, 302);
     context.textAlign = "left";
   } else if (state === GAME_STATES.LEVEL_SELECT) {
-    drawOverlay("LEVEL SELECT", "Choose Level 1 to enter the first compartment.");
+    drawOverlay("LEVEL SELECT", message || "Choose Level 1 to enter the first compartment.");
     context.fillStyle = "#f3d982";
     context.font = "bold 15px monospace";
     context.textAlign = "center";
@@ -232,9 +238,22 @@ function draw() {
   } else if (state === GAME_STATES.PAUSED) {
     drawOverlay("PAUSED", "Press Esc or choose Resume to continue.");
   } else if (state === GAME_STATES.WIN || state === GAME_STATES.LOSE) {
-    drawOverlay(message, state === GAME_STATES.WIN
-      ? `Final score: ${score} · Restart or choose Level Select.`
-      : "Choose Restart to try the compartment again.");
+    const timeLimit = FIRST_LEVEL.timeLimit;
+    const resultTime = Number.isFinite(timeLimit) ? Math.max(0, timeLimit - elapsed) : elapsed;
+    const totalSeconds = Math.floor(resultTime);
+    const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+    const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+    const timeLabel = Number.isFinite(timeLimit) ? "Time left" : "Time";
+    drawOverlay(message, `Score: ${score}  ·  ${timeLabel}: ${minutes}:${seconds}`);
+    context.fillStyle = "#c4d2d3";
+    context.font = "13px monospace";
+    context.textAlign = "center";
+    context.fillText(
+      state === GAME_STATES.WIN ? "Retry to replay · Next for level selection" : "Retry to try again",
+      canvas.width / 2,
+      302,
+    );
+    context.textAlign = "left";
   } else if (message) {
     context.fillStyle = "#10191dcc";
     context.fillRect(292, 12, 376, 30);
@@ -280,6 +299,8 @@ function frame(timestamp) {
 
 ui.elements.start.addEventListener("click", handlePrimaryAction);
 ui.elements.restart.addEventListener("click", startLevel);
+ui.elements.retry.addEventListener("click", startLevel);
+ui.elements.next.addEventListener("click", handleNext);
 ui.elements.pause.addEventListener("click", pauseGame);
 ui.setGameState(state);
 window.requestAnimationFrame(frame);
