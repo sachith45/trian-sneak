@@ -115,15 +115,19 @@ meter::-moz-meter-bar {
 }
 
 .canvas-wrap {
+  display: flex;
+  justify-content: center;
   width: 100%;
   overflow: hidden;
-  background: #131a1f;
+  background: radial-gradient(ellipse at center, #26343a 0%, #131a1f 76%);
 }
 
 canvas {
   display: block;
-  width: 100%;
+  width: min(100%, 960px);
+  max-width: 100%;
   height: auto;
+  aspect-ratio: 16 / 9;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
