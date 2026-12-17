@@ -2,6 +2,7 @@ export function createUI() {
   const elements = {
     level: document.querySelector("#level-value"),
     score: document.querySelector("#score-value"),
+    timeLabel: document.querySelector("#time-label"),
     time: document.querySelector("#time-value"),
     gameState: document.querySelector("#game-state"),
     pressedKeys: document.querySelector("#pressed-keys"),
@@ -28,18 +29,22 @@ export function createUI() {
       elements.restart.disabled = state === "menu" || state === "levelSelect";
       elements.gameState.textContent = state;
     },
-    update({ score, elapsed, detection, state, status, pressedKeys }) {
-      const minutes = Math.floor(elapsed / 60).toString().padStart(2, "0");
-      const seconds = Math.floor(elapsed % 60).toString().padStart(2, "0");
-      elements.level.textContent = `1 · ${"First Class"}`;
+    update({ levelNumber, levelName, score, elapsed, timeLimit, detection, state, status, pressedKeys }) {
+      const hasTimeLimit = Number.isFinite(timeLimit);
+      const displayTime = hasTimeLimit ? Math.max(0, timeLimit - elapsed) : elapsed;
+      const totalSeconds = Math.max(0, Math.floor(displayTime));
+      const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+      const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+      elements.level.textContent = `${levelNumber} · ${levelName}`;
       elements.score.textContent = String(score);
+      elements.timeLabel.textContent = hasTimeLimit ? "TIME LEFT" : "TIME";
       elements.time.textContent = `${minutes}:${seconds}`;
       elements.gameState.textContent = state;
       elements.pressedKeys.textContent = pressedKeys.length > 0 ? pressedKeys.join(" + ") : "None";
       elements.status.textContent = status;
       elements.detection.value = detection;
-      elements.detection.textContent = `${detection}%`;
-      elements.detection.setAttribute("aria-label", `Detection ${detection}%`);
+      elements.detection.textContent = `${Math.round(detection)}%`;
+      elements.detection.setAttribute("aria-label", `Detection ${Math.round(detection)}%`);
     },
   };
 }

@@ -66,10 +66,17 @@ function pauseGame() {
   }
 }
 
-function finishLevel(nextState) {
-  message = nextState === GAME_STATES.WIN ? "COMPARTMENT CLEARED!" : "SPOTTED BY THE GUARD";
+function finishLevel(nextState, reason) {
+  message = nextState === GAME_STATES.WIN
+    ? "COMPARTMENT CLEARED!"
+    : reason || "SPOTTED BY THE GUARD";
   if (nextState === GAME_STATES.WIN) {
-    score = 100 + Math.max(0, 300 - Math.floor(elapsed)) + (detection === 0 ? 100 : 0);
+    const timeLimit = FIRST_LEVEL.timeLimit;
+    const timeBonus = Number.isFinite(timeLimit)
+      ? Math.floor(Math.max(0, timeLimit - elapsed)) * 10
+      : Math.max(0, 300 - Math.floor(elapsed));
+    const stealthBonus = Math.round(100 - detection);
+    score = 100 + timeBonus + stealthBonus;
   }
   setState(nextState);
   if (nextState === GAME_STATES.WIN) {
@@ -146,6 +153,10 @@ function update(deltaTime) {
   if (state !== GAME_STATES.PLAYING) return;
 
   elapsed += deltaTime;
+  if (Number.isFinite(FIRST_LEVEL.timeLimit) && elapsed >= FIRST_LEVEL.timeLimit) {
+    finishLevel(GAME_STATES.LOSE, "TIME RAN OUT");
+    return;
+  }
   if (wasPressed("KeyW") && overlaps(player, FIRST_LEVEL.exit)) {
     finishLevel(GAME_STATES.WIN);
     return;
@@ -251,10 +262,18 @@ function frame(timestamp) {
   update(deltaTime);
   draw();
 
-  const status = state === GAME_STATES.PLAYING
-    ? (player.hidden ? "Hidden" : "Sneaking")
-    : state[0].toUpperCase() + state.slice(1);
-  ui.update({ score, elapsed, detection, state, status, pressedKeys: getPressedKeys() });
+  const status = player.hidden ? "Hidden" : detection > 0 ? "Detected" : "Visible";
+  ui.update({
+    levelNumber: 1,
+    levelName: FIRST_LEVEL.name,
+    score,
+    elapsed,
+    timeLimit: FIRST_LEVEL.timeLimit,
+    detection,
+    state,
+    status,
+    pressedKeys: getPressedKeys(),
+  });
   finishInputFrame();
   window.requestAnimationFrame(frame);
 }
