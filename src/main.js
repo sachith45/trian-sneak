@@ -2,7 +2,7 @@ import { getPressedKeys, isDown, wasPressed, finishInputFrame } from "./input.js
 import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import { createGuard, drawGuard, updateGuard } from "./guard.js";
 import { FIRST_LEVEL, drawLevel } from "./level.js";
-import { measureDetection, toggleHiding } from "./stealth.js";
+import { drawVisionCone, measureDetection, toggleHiding } from "./stealth.js";
 import { createUI } from "./ui.js";
 import { drawCollisionDebug, overlaps } from "./collision.js";
 
@@ -22,7 +22,7 @@ const GAME_STATES = {
 
 let state = GAME_STATES.MENU;
 let player = createPlayer();
-let guard = createGuard(FIRST_LEVEL.guard);
+let guards = FIRST_LEVEL.guards.map((config) => createGuard(config));
 let elapsed = 0;
 let score = 0;
 let detection = 0;
@@ -41,7 +41,7 @@ function setState(nextState) {
 
 function startLevel() {
   player = createPlayer();
-  guard = createGuard(FIRST_LEVEL.guard);
+  guards = FIRST_LEVEL.guards.map((config) => createGuard(config));
   elapsed = 0;
   detection = 0;
   score = 0;
@@ -170,32 +170,12 @@ function update(deltaTime) {
     finishLevel(GAME_STATES.WIN);
     return;
   }
-  updateGuard(guard, deltaTime);
-  detection = measureDetection(player, guard, FIRST_LEVEL.hideSpots);
+  guards.forEach((guard) => updateGuard(guard, deltaTime));
+  detection = measureDetection(player, guards, FIRST_LEVEL.hideSpots);
 
   if (detection >= 100) {
     finishLevel(GAME_STATES.LOSE);
     return;
-  }
-}
-
-function drawDetectionZone() {
-  if (guard.direction > 0) {
-    context.fillStyle = "rgba(227, 80, 63, 0.13)";
-    context.beginPath();
-    context.moveTo(guard.x + guard.width, guard.y + guard.height / 2);
-    context.lineTo(guard.x + guard.width + 230, guard.y - 76);
-    context.lineTo(guard.x + guard.width + 230, guard.y + guard.height + 76);
-    context.closePath();
-    context.fill();
-  } else {
-    context.fillStyle = "rgba(227, 80, 63, 0.13)";
-    context.beginPath();
-    context.moveTo(guard.x, guard.y + guard.height / 2);
-    context.lineTo(guard.x - 230, guard.y - 76);
-    context.lineTo(guard.x - 230, guard.y + guard.height + 76);
-    context.closePath();
-    context.fill();
   }
 }
 
@@ -214,8 +194,8 @@ function drawOverlay(title, subtitle) {
 
 function draw() {
   drawLevel(context, FIRST_LEVEL, sceneTime);
-  drawDetectionZone();
-  drawGuard(context, guard);
+  guards.forEach((guard) => drawVisionCone(context, guard));
+  guards.forEach((guard) => drawGuard(context, guard));
   drawPlayer(context, player);
 
   if (state === GAME_STATES.MENU) {

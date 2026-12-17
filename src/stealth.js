@@ -14,6 +14,20 @@ function isInsideHidingSpot(player, hideSpots) {
   return hideSpots.some((area) => overlaps(playerCenter, area));
 }
 
+function playerIsInVisionCone(player, guard) {
+  const playerCenter = getPlayerCenter(player);
+  const originX = guard.x + guard.width / 2;
+  const originY = guard.y + guard.height * 0.36;
+  const forwardDistance = (playerCenter.x - originX) * guard.direction;
+  if (forwardDistance <= 0) return false;
+
+  const verticalDistance = playerCenter.y - originY;
+  const distance = Math.hypot(forwardDistance, verticalDistance);
+  const halfAngle = (guard.visionAngle * Math.PI) / 360;
+  return distance <= guard.visionRange
+    && Math.atan2(Math.abs(verticalDistance), forwardDistance) <= halfAngle;
+}
+
 export function toggleHiding(player, hideSpots) {
   if (player.hidden) {
     player.hidden = false;
@@ -30,19 +44,34 @@ export function toggleHiding(player, hideSpots) {
   return true;
 }
 
-export function measureDetection(player, guard, hideSpots = []) {
+export function measureDetection(player, guards, hideSpots = []) {
   if (player.hidden && isInsideHidingSpot(player, hideSpots)) return 0;
 
-  const playerX = player.x + player.width / 2;
-  const playerY = player.y + player.height / 2;
-  const guardX = guard.x + guard.width / 2;
-  const guardY = guard.y + guard.height / 2;
-  const horizontalDistance = (playerX - guardX) * guard.direction;
-  const verticalDistance = Math.abs(playerY - guardY);
+  const guardList = Array.isArray(guards) ? guards : [guards];
+  return guardList.some((guard) => playerIsInVisionCone(player, guard)) ? 100 : 0;
+}
 
-  if (horizontalDistance < 0 || horizontalDistance > 230 || verticalDistance > 82) return 0;
+export function drawVisionCone(context, guard) {
+  const originX = guard.x + guard.width / 2;
+  const originY = guard.y + guard.height * 0.36;
+  const heading = guard.direction > 0 ? 0 : Math.PI;
+  const halfAngle = (guard.visionAngle * Math.PI) / 360;
 
-  const proximity = 1 - horizontalDistance / 260;
-  const laneFactor = 1 - verticalDistance / 105;
-  return Math.min(100, Math.round(proximity * laneFactor * 100));
+  context.save();
+  context.beginPath();
+  context.moveTo(originX, originY);
+  context.arc(
+    originX,
+    originY,
+    guard.visionRange,
+    heading - halfAngle,
+    heading + halfAngle,
+  );
+  context.closePath();
+  context.fillStyle = "rgba(227, 80, 63, 0.14)";
+  context.fill();
+  context.strokeStyle = "rgba(240, 104, 82, 0.42)";
+  context.lineWidth = 1;
+  context.stroke();
+  context.restore();
 }

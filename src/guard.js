@@ -32,6 +32,8 @@ export function createGuard(config) {
   const pauseDuration = config.pauseDuration ?? 0.6;
   const pattern = config.pattern ?? "pingPong";
   const pauseAtWaypoints = config.pauseAtWaypoints ?? false;
+  const visionRange = config.visionRange ?? 230;
+  const visionAngle = config.visionAngle ?? 80;
 
   if (!Number.isFinite(speed) || speed <= 0) {
     throw new Error("Guard patrol speed must be a positive number.");
@@ -41,6 +43,10 @@ export function createGuard(config) {
   }
   if (pattern !== "pingPong" && pattern !== "loop") {
     throw new Error(`Unknown guard patrol pattern: ${pattern}`);
+  }
+  if (!Number.isFinite(visionRange) || visionRange <= 0
+    || !Number.isFinite(visionAngle) || visionAngle <= 0 || visionAngle > 360) {
+    throw new Error("Guard vision range and angle must be positive values (angle at most 360).");
   }
 
   const startX = config.startX ?? waypoints[0].x;
@@ -63,6 +69,8 @@ export function createGuard(config) {
     speed,
     pauseDuration,
     pauseAtWaypoints,
+    visionRange,
+    visionAngle,
     pauseTimer: 0,
     direction: Math.sign(target.x - startX) || 1,
     walking: false,
