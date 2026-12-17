@@ -15,7 +15,7 @@ export function createPlayer() {
   };
 }
 
-export function updatePlayer(player, input, deltaTime, level) {
+export function updatePlayer(player, input, deltaTime, level, movingObstacles = []) {
   if (player.hidden) {
     player.walkTime = 0;
     player.idleTime += deltaTime;
@@ -36,7 +36,13 @@ export function updatePlayer(player, input, deltaTime, level) {
     if (dx !== 0) player.facing = Math.sign(dx);
     const previousX = player.x;
     const previousY = player.y;
-    moveWithCollisions(player, dx, dy, level.layout.obstacles, level.layout.playBounds);
+    moveWithCollisions(
+      player,
+      dx,
+      dy,
+      [...level.layout.obstacles, ...movingObstacles],
+      level.layout.playBounds,
+    );
     if (player.x !== previousX || player.y !== previousY) {
       player.walkTime += deltaTime * 10;
       player.idleTime = 0;

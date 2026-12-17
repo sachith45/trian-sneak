@@ -38,10 +38,10 @@ function drawDebugBox(context, box, label, color, dashed = false) {
   context.restore();
 }
 
-export function drawCollisionDebug(context, level, player) {
+export function drawCollisionDebug(context, level, player, movingObstacles = []) {
   drawDebugBox(context, level.layout.playBounds, "WALL BOUNDARY · SOLID", "#5de2e8", true);
 
-  for (const obstacle of level.layout.obstacles) {
+  for (const obstacle of [...level.layout.obstacles, ...movingObstacles]) {
     const label = `${obstacle.type.toUpperCase()} · ${obstacle.solid ? "SOLID" : "NON-SOLID"}`;
     drawDebugBox(context, obstacle, label, obstacle.solid ? "#ff8175" : "#7ce6a5");
   }
