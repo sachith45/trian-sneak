@@ -262,14 +262,16 @@ function drawOverlay(title, subtitle) {
 function draw() {
   drawLevel(context, currentLevel, sceneTime);
   drawMovingObstacles(context, movingObstacles);
-  drawCameras(context, cameras);
-  if (!currentLevel.rules.nightMode) {
-    guards.forEach((guard) => drawVisionCone(context, guard));
-  }
-  guards.forEach((guard) => drawGuard(context, guard));
-  drawPlayer(context, player);
   if (currentLevel.rules.nightMode) {
+    guards.forEach((guard) => drawGuard(context, guard));
+    drawPlayer(context, player);
     drawNightOverlay(context, guards);
+    drawCameras(context, cameras);
+  } else {
+    drawCameras(context, cameras);
+    guards.forEach((guard) => drawVisionCone(context, guard));
+    guards.forEach((guard) => drawGuard(context, guard));
+    drawPlayer(context, player);
   }
 
   if (state === GAME_STATES.MENU) {

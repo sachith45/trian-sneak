@@ -152,6 +152,29 @@ canvas {
   display: none;
 }
 
+.menu-buttons {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.menu-buttons[hidden] {
+  display: none;
+}
+
+.challenge-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d7e0e2;
+  font-size: 0.8rem;
+}
+
+.challenge-option[hidden] {
+  display: none;
+}
+
 .game-actions button {
   min-height: 38px;
   padding: 7px 14px;

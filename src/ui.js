@@ -1,4 +1,4 @@
-export function createUI(levels) {
+export function createUI(levels, initialProgress) {
   const elements = {
     level: document.querySelector("#level-value"),
     score: document.querySelector("#score-value"),
@@ -9,6 +9,12 @@ export function createUI(levels) {
     status: document.querySelector("#status-value"),
     detection: document.querySelector("#detection-meter"),
     start: document.querySelector("#start-button"),
+    menuButtons: document.querySelector("#menu-buttons"),
+    play: document.querySelector("#play-button"),
+    menuLevelSelect: document.querySelector("#menu-level-select-button"),
+    controls: document.querySelector("#controls-button"),
+    back: document.querySelector("#back-button"),
+    controlsPanel: document.querySelector("#controls-panel"),
     pause: document.querySelector("#pause-button"),
     restart: document.querySelector("#restart-button"),
     retry: document.querySelector("#retry-button"),
@@ -18,35 +24,51 @@ export function createUI(levels) {
     levelOptions: document.querySelector("#level-buttons"),
     levelButtons: new Map(),
   };
+  let progress = initialProgress;
   const hasTimeChallenge = levels.some((level) => Number.isFinite(level.rules.optionalTimeLimit));
 
   for (const level of levels) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = `Level ${level.id}: ${level.name}`;
     button.dataset.levelId = String(level.id);
     elements.levelOptions.append(button);
     elements.levelButtons.set(level.id, button);
   }
 
+  function renderLevelButtons() {
+    for (const level of levels) {
+      const button = elements.levelButtons.get(level.id);
+      const unlocked = level.id <= progress.unlockedLevel;
+      const bestScore = progress.bestScores[level.id];
+      button.disabled = !unlocked;
+      button.textContent = `Level ${level.id}: ${level.name} · ${
+        unlocked ? "Unlocked" : "Locked"
+      }${Number.isFinite(bestScore) ? ` · Best ${bestScore}` : ""}`;
+    }
+  }
+
+  renderLevelButtons();
+
   return {
     elements,
+    updateProgress(nextProgress) {
+      progress = nextProgress;
+      renderLevelButtons();
+    },
     setGameState(state, hasNextLevel = false) {
-      if (state === "menu" || state === "win" || state === "lose" || state === "complete") {
-        elements.start.textContent = "Level Select";
-      } else if (state === "levelSelect") {
-        elements.start.textContent = "Start Level 1";
-      } else {
-        elements.start.textContent = "Level Select";
-      }
-      elements.start.disabled = state === "playing" || state === "paused";
-      elements.start.hidden = state === "levelSelect";
-      elements.pause.disabled = state !== "playing" && state !== "paused";
-      elements.pause.hidden = state !== "playing" && state !== "paused";
-      elements.pause.textContent = state === "paused" ? "Resume" : "Pause";
-      elements.restart.disabled = state === "menu" || state === "levelSelect";
       const isResult = state === "win" || state === "lose" || state === "complete";
-      elements.restart.hidden = state !== "playing" && state !== "paused";
+      const isActive = state === "playing" || state === "paused";
+      elements.start.textContent = "Level Select";
+      elements.start.disabled = !isResult;
+      elements.start.hidden = !isResult;
+      elements.menuButtons.hidden = state !== "menu";
+      elements.back.hidden = state !== "levelSelect" && state !== "controls";
+      elements.controlsPanel.hidden = state !== "controls";
+      elements.pause.disabled = !isActive;
+      elements.pause.hidden = !isActive;
+      elements.pause.textContent = state === "paused" ? "Resume" : "Pause";
+      elements.restart.disabled = !isActive;
+      elements.restart.hidden = !isActive;
       elements.retry.hidden = !isResult;
       elements.retry.textContent = state === "complete" ? "Play Again" : "Retry";
       elements.next.hidden = state !== "win" || !hasNextLevel;

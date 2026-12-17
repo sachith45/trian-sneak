@@ -548,6 +548,7 @@ export const LEVELS = [
       detectionLimit: 100,
       restrictedZoneFillRate: 170,
       finalEscape: true,
+      nightMode: true,
     },
   },
 ].sort((firstLevel, secondLevel) => firstLevel.id - secondLevel.id);

@@ -35,7 +35,13 @@
         </div>
 
         <nav class="game-actions" aria-label="Game controls">
+          <div id="menu-buttons" class="menu-buttons" hidden>
+            <button id="play-button" class="button button-primary" type="button">Play</button>
+            <button id="menu-level-select-button" type="button">Level Select</button>
+            <button id="controls-button" type="button">Controls</button>
+          </div>
           <button id="start-button" class="button button-primary" type="button">Start Level</button>
+          <button id="back-button" type="button" hidden>Back to Menu</button>
           <button id="pause-button" type="button" disabled>Pause</button>
           <button id="restart-button" type="button" disabled>Restart</button>
           <button id="retry-button" class="button button-primary" type="button" hidden>Retry</button>
@@ -48,7 +54,7 @@
         </nav>
       </section>
 
-      <section class="help-panel" aria-label="How to play">
+      <section id="controls-panel" class="help-panel" aria-label="How to play" hidden>
         <h2>How to play</h2>
         <p><kbd>A</kbd>/<kbd>←</kbd> and <kbd>D</kbd>/<kbd>→</kbd> move along the carriage. <kbd>W</kbd>/<kbd>↑</kbd> moves up; press <kbd>W</kbd> at the exit to leave. Press <kbd>S</kbd> near a marked seat or luggage spot to hide.</p>
         <p>Press <kbd>SPACE</kbd> near the luggage cart or exit door to interact.</p>
