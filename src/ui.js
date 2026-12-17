@@ -13,11 +13,12 @@ export function createUI() {
     restart: document.querySelector("#restart-button"),
     retry: document.querySelector("#retry-button"),
     next: document.querySelector("#next-button"),
+    levelTwo: document.querySelector("#level-two-button"),
   };
 
   return {
     elements,
-    setGameState(state) {
+    setGameState(state, hasNextLevel = false, hasLevelTwo = false) {
       if (state === "menu" || state === "win" || state === "lose") {
         elements.start.textContent = "Level Select";
       } else if (state === "levelSelect") {
@@ -32,7 +33,8 @@ export function createUI() {
       const isResult = state === "win" || state === "lose";
       elements.restart.hidden = isResult;
       elements.retry.hidden = !isResult;
-      elements.next.hidden = state !== "win";
+      elements.next.hidden = state !== "win" || !hasNextLevel;
+      elements.levelTwo.hidden = state !== "levelSelect" || !hasLevelTwo;
       elements.gameState.textContent = state;
     },
     update({ levelNumber, levelName, score, elapsed, timeLimit, detection, state, status, pressedKeys }) {

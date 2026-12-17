@@ -247,7 +247,7 @@ function draw() {
     context.fillText("Choose a level to begin", canvas.width / 2, 302);
     context.textAlign = "left";
   } else if (state === GAME_STATES.LEVEL_SELECT) {
-    drawOverlay("LEVEL SELECT", message || "Choose Level 1 to enter the first compartment.");
+    drawOverlay("LEVEL SELECT", message || "Choose a compartment to begin.");
     context.fillStyle = "#f3d982";
     context.font = "bold 15px monospace";
     context.textAlign = "center";
@@ -268,7 +268,7 @@ function draw() {
     context.font = "13px monospace";
     context.textAlign = "center";
     context.fillText(
-      state === GAME_STATES.WIN ? "Retry to replay · Next for level selection" : "Retry to try again",
+      state === GAME_STATES.WIN ? "Retry to replay · Next to continue" : "Retry to try again",
       canvas.width / 2,
       302,
     );
