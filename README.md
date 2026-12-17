@@ -12,6 +12,8 @@ This first phase contains one playable compartment and the foundations for futur
 - One patrolling guard with a visible detection area
 - Detection meter, score, and elapsed-time HUD
 - Pause, restart, win, and lose states
+- Menu-to-level-select state flow and a visible game-state label
+- `requestAnimationFrame` game loop with delta-time updates
 
 The other five levels, cameras, moving obstacles, sound, and saved level progression are intentionally not part of Phase 1.
 

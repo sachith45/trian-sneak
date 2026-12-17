@@ -13,10 +13,11 @@ if (!context) throw new Error("This browser does not support the canvas drawing 
 const ui = createUI();
 const GAME_STATES = {
   MENU: "menu",
+  LEVEL_SELECT: "levelSelect",
   PLAYING: "playing",
   PAUSED: "paused",
-  WON: "won",
-  LOST: "lost",
+  WIN: "win",
+  LOSE: "lose",
 };
 
 let state = GAME_STATES.MENU;
@@ -28,35 +29,46 @@ let detection = 0;
 let lastFrame = 0;
 let message = "";
 
-function resetLevel() {
+function setState(nextState) {
+  if (!Object.values(GAME_STATES).includes(nextState)) {
+    throw new Error(`Unknown game state: ${nextState}`);
+  }
+  state = nextState;
+  ui.setGameState(state);
+}
+
+function startLevel() {
   player = createPlayer();
   guard = createGuard(FIRST_LEVEL.guard);
   elapsed = 0;
   detection = 0;
   score = 0;
   message = "";
-  state = GAME_STATES.PLAYING;
-  ui.setGameState(state);
+  setState(GAME_STATES.PLAYING);
+}
+
+function handlePrimaryAction() {
+  if (state === GAME_STATES.MENU || state === GAME_STATES.WIN || state === GAME_STATES.LOSE) {
+    setState(GAME_STATES.LEVEL_SELECT);
+  } else if (state === GAME_STATES.LEVEL_SELECT) {
+    startLevel();
+  }
 }
 
 function pauseGame() {
   if (state === GAME_STATES.PLAYING) {
-    state = GAME_STATES.PAUSED;
+    setState(GAME_STATES.PAUSED);
   } else if (state === GAME_STATES.PAUSED) {
-    state = GAME_STATES.PLAYING;
-  } else {
-    return;
+    setState(GAME_STATES.PLAYING);
   }
-  ui.setGameState(state);
 }
 
 function finishLevel(nextState) {
-  state = nextState;
-  message = nextState === GAME_STATES.WON ? "COMPARTMENT CLEARED!" : "SPOTTED BY THE GUARD";
-  if (nextState === GAME_STATES.WON) {
+  message = nextState === GAME_STATES.WIN ? "COMPARTMENT CLEARED!" : "SPOTTED BY THE GUARD";
+  if (nextState === GAME_STATES.WIN) {
     score = 100 + Math.max(0, 300 - Math.floor(elapsed)) + (detection === 0 ? 100 : 0);
   }
-  ui.setGameState(state);
+  setState(nextState);
 }
 
 function update(deltaTime) {
@@ -82,11 +94,11 @@ function update(deltaTime) {
   detection = measureDetection(player, guard);
 
   if (detection >= 100) {
-    finishLevel(GAME_STATES.LOST);
+    finishLevel(GAME_STATES.LOSE);
     return;
   }
   if (overlaps(player, FIRST_LEVEL.exit)) {
-    finishLevel(GAME_STATES.WON);
+    finishLevel(GAME_STATES.WIN);
   }
 }
 
@@ -134,13 +146,20 @@ function draw() {
     context.fillStyle = "#c4d2d3";
     context.font = "14px monospace";
     context.textAlign = "center";
-    context.fillText("Press START LEVEL to begin", canvas.width / 2, 302);
+    context.fillText("Choose a level to begin", canvas.width / 2, 302);
+    context.textAlign = "left";
+  } else if (state === GAME_STATES.LEVEL_SELECT) {
+    drawOverlay("LEVEL SELECT", "Choose Level 1 to enter the first compartment.");
+    context.fillStyle = "#f3d982";
+    context.font = "bold 15px monospace";
+    context.textAlign = "center";
+    context.fillText("1  ·  FIRST CLASS", canvas.width / 2, 302);
     context.textAlign = "left";
   } else if (state === GAME_STATES.PAUSED) {
     drawOverlay("PAUSED", "Press Esc or choose Resume to continue.");
-  } else if (state === GAME_STATES.WON || state === GAME_STATES.LOST) {
-    drawOverlay(message, state === GAME_STATES.WON
-      ? `Final score: ${score} · Choose Play Again to try once more.`
+  } else if (state === GAME_STATES.WIN || state === GAME_STATES.LOSE) {
+    drawOverlay(message, state === GAME_STATES.WIN
+      ? `Final score: ${score} · Restart or choose Level Select.`
       : "Choose Restart to try the compartment again.");
   } else if (message) {
     context.fillStyle = "#10191dcc";
@@ -162,13 +181,13 @@ function frame(timestamp) {
   const status = state === GAME_STATES.PLAYING
     ? (player.hidden ? "Hidden" : "Sneaking")
     : state[0].toUpperCase() + state.slice(1);
-  ui.update({ score, elapsed, detection, status });
+  ui.update({ score, elapsed, detection, state, status });
   finishInputFrame();
   window.requestAnimationFrame(frame);
 }
 
-ui.elements.start.addEventListener("click", resetLevel);
-ui.elements.restart.addEventListener("click", resetLevel);
+ui.elements.start.addEventListener("click", handlePrimaryAction);
+ui.elements.restart.addEventListener("click", startLevel);
 ui.elements.pause.addEventListener("click", pauseGame);
 ui.setGameState(state);
 window.requestAnimationFrame(frame);

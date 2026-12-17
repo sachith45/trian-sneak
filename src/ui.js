@@ -3,6 +3,7 @@ export function createUI() {
     level: document.querySelector("#level-value"),
     score: document.querySelector("#score-value"),
     time: document.querySelector("#time-value"),
+    gameState: document.querySelector("#game-state"),
     status: document.querySelector("#status-value"),
     detection: document.querySelector("#detection-meter"),
     start: document.querySelector("#start-button"),
@@ -13,18 +14,26 @@ export function createUI() {
   return {
     elements,
     setGameState(state) {
-      elements.start.textContent = state === "won" ? "Play Again" : "Start Level";
+      if (state === "menu" || state === "win" || state === "lose") {
+        elements.start.textContent = "Level Select";
+      } else if (state === "levelSelect") {
+        elements.start.textContent = "Start Level 1";
+      } else {
+        elements.start.textContent = "Level Select";
+      }
       elements.start.disabled = state === "playing" || state === "paused";
       elements.pause.disabled = state !== "playing" && state !== "paused";
       elements.pause.textContent = state === "paused" ? "Resume" : "Pause";
-      elements.restart.disabled = state === "menu";
+      elements.restart.disabled = state === "menu" || state === "levelSelect";
+      elements.gameState.textContent = state;
     },
-    update({ score, elapsed, detection, status }) {
+    update({ score, elapsed, detection, state, status }) {
       const minutes = Math.floor(elapsed / 60).toString().padStart(2, "0");
       const seconds = Math.floor(elapsed % 60).toString().padStart(2, "0");
       elements.level.textContent = `1 · ${"First Class"}`;
       elements.score.textContent = String(score);
       elements.time.textContent = `${minutes}:${seconds}`;
+      elements.gameState.textContent = state;
       elements.status.textContent = status;
       elements.detection.value = detection;
       elements.detection.textContent = `${detection}%`;
