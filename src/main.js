@@ -1,4 +1,4 @@
-import { isDown, wasPressed, finishInputFrame } from "./input.js";
+import { getPressedKeys, isDown, wasPressed, finishInputFrame } from "./input.js";
 import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import { createGuard, drawGuard, updateGuard } from "./guard.js";
 import { FIRST_LEVEL, drawLevel } from "./level.js";
@@ -181,7 +181,7 @@ function frame(timestamp) {
   const status = state === GAME_STATES.PLAYING
     ? (player.hidden ? "Hidden" : "Sneaking")
     : state[0].toUpperCase() + state.slice(1);
-  ui.update({ score, elapsed, detection, state, status });
+  ui.update({ score, elapsed, detection, state, status, pressedKeys: getPressedKeys() });
   finishInputFrame();
   window.requestAnimationFrame(frame);
 }

@@ -4,6 +4,7 @@ export function createUI() {
     score: document.querySelector("#score-value"),
     time: document.querySelector("#time-value"),
     gameState: document.querySelector("#game-state"),
+    pressedKeys: document.querySelector("#pressed-keys"),
     status: document.querySelector("#status-value"),
     detection: document.querySelector("#detection-meter"),
     start: document.querySelector("#start-button"),
@@ -27,13 +28,14 @@ export function createUI() {
       elements.restart.disabled = state === "menu" || state === "levelSelect";
       elements.gameState.textContent = state;
     },
-    update({ score, elapsed, detection, state, status }) {
+    update({ score, elapsed, detection, state, status, pressedKeys }) {
       const minutes = Math.floor(elapsed / 60).toString().padStart(2, "0");
       const seconds = Math.floor(elapsed % 60).toString().padStart(2, "0");
       elements.level.textContent = `1 · ${"First Class"}`;
       elements.score.textContent = String(score);
       elements.time.textContent = `${minutes}:${seconds}`;
       elements.gameState.textContent = state;
+      elements.pressedKeys.textContent = pressedKeys.length > 0 ? pressedKeys.join(" + ") : "None";
       elements.status.textContent = status;
       elements.detection.value = detection;
       elements.detection.textContent = `${detection}%`;

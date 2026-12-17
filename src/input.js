@@ -2,6 +2,18 @@ const heldKeys = new Set();
 const pressedKeys = new Set();
 
 const preventBrowserAction = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "Space"]);
+const visibleKeys = [
+  ["KeyA", "A"],
+  ["KeyD", "D"],
+  ["KeyW", "W"],
+  ["KeyS", "S"],
+  ["ArrowLeft", "←"],
+  ["ArrowRight", "→"],
+  ["ArrowUp", "↑"],
+  ["ArrowDown", "↓"],
+  ["Space", "SPACE"],
+  ["Escape", "ESC"],
+];
 
 window.addEventListener("keydown", (event) => {
   if (preventBrowserAction.has(event.code)) event.preventDefault();
@@ -24,6 +36,12 @@ export function isDown(...codes) {
 
 export function wasPressed(...codes) {
   return codes.some((code) => pressedKeys.has(code));
+}
+
+export function getPressedKeys() {
+  return visibleKeys
+    .filter(([code]) => heldKeys.has(code))
+    .map(([, label]) => label);
 }
 
 export function finishInputFrame() {
