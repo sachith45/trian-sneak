@@ -42,7 +42,7 @@ Move into a yellow marked hiding area and press **S** to become hidden. The guar
 - `src/main.js` — game loop and overall state (menu, playing, paused, win, lose)
 - `src/input.js` — keyboard input
 - `src/player.js` — player movement and drawing
-- `src/guard.js` — guard patrol and drawing
+- `src/guard.js` — configurable waypoint patrol, end pauses, animation, and drawing
 - `src/collision.js` — rectangle collision and movement blocking
 - `src/stealth.js` — hiding and guard detection calculations
 - `src/level.js` — first compartment layout and drawing

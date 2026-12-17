@@ -6,7 +6,14 @@ export const FIRST_LEVEL = {
     { id: "luggage", x: 374, y: 388, width: 92, height: 67, range: 88, solid: false },
     { id: "exit", x: 876, y: 260, width: 66, height: 136, range: 96, solid: false },
   ],
-  guard: { startX: 405, minX: 350, maxX: 660, y: 300, speed: 74 },
+  guard: {
+    startX: 405,
+    startY: 300,
+    speed: 74,
+    pauseDuration: 0.8,
+    pattern: "pingPong",
+    waypoints: [{ x: 350, y: 300 }, { x: 635, y: 300 }],
+  },
   obstacles: [
     { x: 188, y: 179, width: 148, height: 66, type: "seat", solid: true },
     { x: 374, y: 388, width: 92, height: 67, type: "luggage", solid: true },

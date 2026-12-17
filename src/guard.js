@@ -31,6 +31,7 @@ export function createGuard(config) {
   const speed = config.speed ?? 60;
   const pauseDuration = config.pauseDuration ?? 0.6;
   const pattern = config.pattern ?? "pingPong";
+  const pauseAtWaypoints = config.pauseAtWaypoints ?? false;
 
   if (!Number.isFinite(speed) || speed <= 0) {
     throw new Error("Guard patrol speed must be a positive number.");
@@ -61,6 +62,7 @@ export function createGuard(config) {
     pattern,
     speed,
     pauseDuration,
+    pauseAtWaypoints,
     pauseTimer: 0,
     direction: Math.sign(target.x - startX) || 1,
     walking: false,
@@ -108,8 +110,12 @@ export function updateGuard(guard, deltaTime) {
     guard.walking = false;
     guard.walkTime = 0;
     guard.idleTime = 0;
+    const reachedEndpoint = guard.targetIndex === 0
+      || guard.targetIndex === guard.waypoints.length - 1;
     advanceWaypoint(guard);
-    guard.pauseTimer = guard.pauseDuration;
+    guard.pauseTimer = guard.pauseAtWaypoints || (guard.pattern === "pingPong" && reachedEndpoint)
+      ? guard.pauseDuration
+      : 0;
     return;
   }
 
