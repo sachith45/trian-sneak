@@ -15,17 +15,141 @@ export const FIRST_LEVEL = {
   ],
 };
 
-function drawWindow(context, x) {
-  context.fillStyle = "#283f4b";
-  context.fillRect(x, 58, 118, 75);
-  context.fillStyle = "#557985";
-  context.fillRect(x + 5, 63, 108, 65);
-  context.fillStyle = "#91a897";
-  context.fillRect(x + 8, 103, 105, 25);
-  context.fillStyle = "#d6c07b";
-  context.fillRect(x + 80, 72, 17, 17);
-  context.fillStyle = "#354954";
-  context.fillRect(x + 56, 63, 5, 65);
+function drawNightLandscape(context, x, y, width, height, sceneTime, windowIndex) {
+  const tileWidth = 256;
+  const offset = (sceneTime * 22 + windowIndex * 61) % tileWidth;
+  const stars = [
+    [13, 12], [34, 25], [57, 8], [83, 20], [102, 11], [22, 38], [73, 42], [96, 32],
+  ];
+
+  context.save();
+  context.beginPath();
+  context.rect(x, y, width, height);
+  context.clip();
+  context.fillStyle = "#101827";
+  context.fillRect(x, y, width, height);
+
+  context.fillStyle = "#8996a9";
+  for (const [starX, starY] of stars) {
+    context.fillRect(x + ((starX + windowIndex * 17) % width), y + starY, 2, 2);
+  }
+  if (windowIndex === 1) {
+    context.fillStyle = "#c1bdad";
+    context.fillRect(x + 78, y + 9, 13, 13);
+    context.fillStyle = "#101827";
+    context.fillRect(x + 75, y + 6, 12, 12);
+  }
+
+  for (let tileX = x - offset - tileWidth; tileX < x + width + tileWidth; tileX += tileWidth) {
+    context.fillStyle = "#1a2437";
+    context.beginPath();
+    context.moveTo(tileX, y + height);
+    context.lineTo(tileX, y + height - 19);
+    context.lineTo(tileX + 40, y + height - 37);
+    context.lineTo(tileX + 75, y + height - 18);
+    context.lineTo(tileX + 120, y + height - 43);
+    context.lineTo(tileX + 167, y + height - 16);
+    context.lineTo(tileX + 207, y + height - 31);
+    context.lineTo(tileX + tileWidth, y + height - 14);
+    context.lineTo(tileX + tileWidth, y + height);
+    context.closePath();
+    context.fill();
+
+    context.fillStyle = "#202a3a";
+    const buildingHeights = [20, 32, 16, 39, 25, 18, 35, 22];
+    buildingHeights.forEach((buildingHeight, index) => {
+      const buildingX = tileX + index * 34;
+      context.fillRect(buildingX, y + height - buildingHeight, 23, buildingHeight);
+      context.fillStyle = "#c79d62";
+      if ((index + windowIndex) % 3 === 0) {
+        context.fillRect(buildingX + 5, y + height - buildingHeight + 7, 3, 3);
+        context.fillRect(buildingX + 14, y + height - buildingHeight + 16, 3, 3);
+      }
+      context.fillStyle = "#202a3a";
+    });
+  }
+
+  context.fillStyle = "#344050";
+  context.fillRect(x, y + height - 5, width, 5);
+  context.restore();
+}
+
+function drawWindow(context, x, sceneTime, windowIndex) {
+  const y = 48;
+  const width = 126;
+  const height = 88;
+  context.fillStyle = "#111921";
+  context.fillRect(x - 5, y - 5, width + 10, height + 10);
+  context.fillStyle = "#77818a";
+  context.fillRect(x - 2, y - 2, width + 4, height + 4);
+  drawNightLandscape(context, x, y, width, height, sceneTime, windowIndex);
+  context.fillStyle = "#37424a";
+  context.fillRect(x + width / 2 - 2, y, 4, height);
+  context.fillStyle = "#92938a";
+  context.fillRect(x - 5, y + height + 3, width + 10, 5);
+  context.fillStyle = "#1d2730";
+  context.fillRect(x - 5, y - 5, width + 10, 4);
+}
+
+function drawCeiling(context) {
+  context.fillStyle = "#131a24";
+  context.fillRect(0, 0, 960, 48);
+  context.fillStyle = "#37404a";
+  context.fillRect(0, 44, 960, 7);
+  context.fillStyle = "#1f2832";
+  context.fillRect(0, 51, 960, 102);
+
+  for (let x = 25; x < 960; x += 95) {
+    context.fillStyle = "#29343e";
+    context.fillRect(x, 14, 54, 4);
+    context.fillStyle = "#d1a96c";
+    context.fillRect(x + 9, 19, 36, 7);
+    context.fillStyle = "#f0d7a4";
+    context.fillRect(x + 13, 21, 28, 2);
+    context.fillStyle = "rgba(222, 177, 108, 0.08)";
+    context.fillRect(x - 12, 27, 78, 118);
+  }
+
+  context.fillStyle = "#0e151d";
+  context.fillRect(0, 148, 960, 9);
+  context.fillStyle = "#59616a";
+  context.fillRect(0, 153, 960, 3);
+}
+
+function drawLuggageRack(context, x, width) {
+  const y = 142;
+  context.fillStyle = "#111921";
+  context.fillRect(x, y + 18, width, 6);
+  context.fillStyle = "#72777a";
+  context.fillRect(x, y + 14, width, 4);
+  context.fillStyle = "#39444a";
+  context.fillRect(x + 5, y + 2, width - 10, 12);
+  context.fillStyle = "#222d34";
+  context.fillRect(x + 11, y + 4, 33, 10);
+  context.fillRect(x + 54, y + 6, 42, 8);
+  context.fillStyle = "#10171d";
+  context.fillRect(x + 14, y + 2, 2, 14);
+  context.fillRect(x + width - 16, y + 2, 2, 14);
+  context.fillStyle = "#9c7951";
+  context.fillRect(x + 22, y + 5, 4, 7);
+  context.fillRect(x + 67, y + 8, 4, 4);
+}
+
+function drawDoor(context, x, y, width, height) {
+  context.fillStyle = "#111920";
+  context.fillRect(x - 4, y - 5, width + 8, height + 10);
+  context.fillStyle = "#647078";
+  context.fillRect(x, y, width, height);
+  context.fillStyle = "#27323a";
+  context.fillRect(x + 4, y + 4, width - 8, height - 8);
+  context.fillStyle = "#40505a";
+  context.fillRect(x + 8, y + 10, width - 16, height - 25);
+  context.fillStyle = "#18232b";
+  context.fillRect(x + 12, y + 14, width - 24, height - 33);
+  context.fillStyle = "#bea36d";
+  context.fillRect(x + width - 12, y + height / 2, 3, 5);
+  context.fillStyle = "#909393";
+  context.fillRect(x - 7, y + height - 4, width + 14, 6);
 }
 
 function drawSeat(context, obstacle) {
@@ -55,41 +179,52 @@ function drawLuggage(context, obstacle) {
   context.fillRect(obstacle.x + obstacle.width - 24, obstacle.y + obstacle.height - 4, 11, 5);
 }
 
-export function drawLevel(context, level) {
-  context.fillStyle = "#17232a";
+export function drawLevel(context, level, sceneTime = 0) {
+  context.fillStyle = "#101720";
   context.fillRect(0, 0, 960, 540);
 
-  context.fillStyle = "#29343a";
-  context.fillRect(0, 0, 960, 150);
-  context.fillStyle = "#614b39";
-  context.fillRect(0, 143, 960, 10);
-  context.fillStyle = "#3b474a";
-  context.fillRect(0, 153, 960, 12);
-
-  drawWindow(context, 56);
-  drawWindow(context, 270);
-  drawWindow(context, 484);
-  drawWindow(context, 698);
-
-  context.fillStyle = "#314047";
-  context.fillRect(0, 165, 960, 375);
-  context.fillStyle = "#55534a";
-  context.fillRect(0, 486, 960, 54);
-  context.fillStyle = "#282d2c";
-  context.fillRect(0, 486, 960, 8);
-  for (let x = 14; x < 960; x += 66) {
-    context.fillStyle = "#89744f";
-    context.fillRect(x, 510, 34, 4);
+  drawCeiling(context);
+  context.fillStyle = "#252e37";
+  context.fillRect(0, 157, 960, 329);
+  context.fillStyle = "#36404a";
+  context.fillRect(0, 163, 960, 4);
+  for (let x = 0; x < 960; x += 160) {
+    context.fillStyle = "#202932";
+    context.fillRect(x + 18, 172, 2, 301);
+    context.fillStyle = "#303942";
+    context.fillRect(x + 20, 172, 1, 301);
+    context.fillStyle = "#222b34";
+    context.fillRect(x + 28, 444, 80, 4);
   }
-  context.fillStyle = "#29363b";
+
+  [42, 252, 462, 672].forEach((x, index) => drawWindow(context, x, sceneTime, index));
+  drawLuggageRack(context, 72, 174);
+  drawLuggageRack(context, 292, 174);
+  drawLuggageRack(context, 512, 174);
+  drawLuggageRack(context, 732, 174);
+  drawDoor(context, 36, 177, 42, 122);
+
+  context.fillStyle = "#34373a";
+  context.fillRect(0, 486, 960, 54);
+  context.fillStyle = "#171e24";
+  context.fillRect(0, 486, 960, 9);
+  context.fillStyle = "#252c32";
+  context.fillRect(0, 495, 960, 45);
+  for (let x = 14; x < 960; x += 66) {
+    context.fillStyle = "#6e6252";
+    context.fillRect(x, 509, 34, 4);
+    context.fillStyle = "#11171d";
+    context.fillRect(x + 9, 526, 36, 3);
+  }
+  context.fillStyle = "#202a32";
   context.fillRect(0, 482, 960, 5);
 
-  context.fillStyle = "#38474a";
-  context.fillRect(24, 165, 14, 322);
-  context.fillRect(922, 165, 14, 322);
-  context.fillStyle = "#b0a078";
-  context.fillRect(25, 167, 3, 318);
-  context.fillRect(932, 167, 3, 318);
+  context.fillStyle = "#3e4a50";
+  context.fillRect(24, 157, 12, 329);
+  context.fillRect(924, 157, 12, 329);
+  context.fillStyle = "#77796f";
+  context.fillRect(25, 159, 2, 325);
+  context.fillRect(933, 159, 2, 325);
 
   for (const spot of level.hideSpots) {
     context.fillStyle = "#d7c66a";
@@ -110,6 +245,10 @@ export function drawLevel(context, level) {
     else drawLuggage(context, obstacle);
   }
 
+  context.fillStyle = "#182129";
+  context.fillRect(876, 260, 66, 136);
+  context.fillStyle = "#6b7779";
+  context.fillRect(881, 265, 55, 126);
   context.fillStyle = "#193b32";
   context.fillRect(level.exit.x, level.exit.y, level.exit.width, level.exit.height);
   context.fillStyle = "#5faf75";

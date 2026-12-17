@@ -28,6 +28,7 @@ let score = 0;
 let detection = 0;
 let lastFrame = 0;
 let message = "";
+let sceneTime = 0;
 
 function setState(nextState) {
   if (!Object.values(GAME_STATES).includes(nextState)) {
@@ -136,7 +137,7 @@ function drawOverlay(title, subtitle) {
 }
 
 function draw() {
-  drawLevel(context, FIRST_LEVEL);
+  drawLevel(context, FIRST_LEVEL, sceneTime);
   drawDetectionZone();
   drawGuard(context, guard);
   drawPlayer(context, player);
@@ -175,6 +176,7 @@ function draw() {
 function frame(timestamp) {
   const deltaTime = lastFrame === 0 ? 0 : Math.min((timestamp - lastFrame) / 1000, 0.05);
   lastFrame = timestamp;
+  sceneTime += deltaTime;
   update(deltaTime);
   draw();
 
