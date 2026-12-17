@@ -233,7 +233,8 @@ function drawOverlay(title, subtitle) {
 }
 
 function draw() {
-  drawLevel(context, FIRST_LEVEL, sceneTime);
+  drawLevel(context, currentLevel, sceneTime);
+  drawMovingObstacles(context, movingObstacles);
   guards.forEach((guard) => drawVisionCone(context, guard));
   guards.forEach((guard) => drawGuard(context, guard));
   drawPlayer(context, player);
@@ -250,12 +251,13 @@ function draw() {
     context.fillStyle = "#f3d982";
     context.font = "bold 15px monospace";
     context.textAlign = "center";
-    context.fillText(`${FIRST_LEVEL.id}  ·  ${FIRST_LEVEL.name.toUpperCase()}`, canvas.width / 2, 302);
+    const levelNames = LEVELS.map((level) => `${level.id} · ${level.name.toUpperCase()}`).join("   ");
+    context.fillText(levelNames, canvas.width / 2, 302);
     context.textAlign = "left";
   } else if (state === GAME_STATES.PAUSED) {
     drawOverlay("PAUSED", "Press Esc or choose Resume to continue.");
   } else if (state === GAME_STATES.WIN || state === GAME_STATES.LOSE) {
-    const timeLimit = FIRST_LEVEL.rules.timeLimit;
+    const timeLimit = currentLevel.rules.timeLimit;
     const resultTime = Number.isFinite(timeLimit) ? Math.max(0, timeLimit - elapsed) : elapsed;
     const totalSeconds = Math.floor(resultTime);
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
@@ -287,7 +289,7 @@ function draw() {
   }
 
   if (debugCollision) {
-    drawCollisionDebug(context, FIRST_LEVEL, player);
+    drawCollisionDebug(context, currentLevel, player, movingObstacles);
   }
 }
 
@@ -300,11 +302,11 @@ function frame(timestamp) {
 
   const status = player.hidden ? "Hidden" : detection > 0 ? "Detected" : "Visible";
   ui.update({
-    levelNumber: FIRST_LEVEL.id,
-    levelName: FIRST_LEVEL.displayName,
+    levelNumber: currentLevel.id,
+    levelName: currentLevel.displayName,
     score,
     elapsed,
-    timeLimit: FIRST_LEVEL.rules.timeLimit,
+    timeLimit: currentLevel.rules.timeLimit,
     detection,
     state,
     status,
@@ -318,6 +320,7 @@ ui.elements.start.addEventListener("click", handlePrimaryAction);
 ui.elements.restart.addEventListener("click", startLevel);
 ui.elements.retry.addEventListener("click", startLevel);
 ui.elements.next.addEventListener("click", handleNext);
+ui.elements.levelTwo.addEventListener("click", () => startLevel(LEVELS[1]));
 ui.elements.pause.addEventListener("click", pauseGame);
-ui.setGameState(state);
+ui.setGameState(state, currentLevel.id < LEVELS.length, LEVELS.length > 1);
 window.requestAnimationFrame(frame);
