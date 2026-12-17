@@ -9,6 +9,7 @@ export function createUI(levels, initialProgress) {
     status: document.querySelector("#status-value"),
     detection: document.querySelector("#detection-meter"),
     start: document.querySelector("#start-button"),
+    mute: document.querySelector("#mute-button"),
     menuButtons: document.querySelector("#menu-buttons"),
     play: document.querySelector("#play-button"),
     menuLevelSelect: document.querySelector("#menu-level-select-button"),
@@ -54,6 +55,10 @@ export function createUI(levels, initialProgress) {
     updateProgress(nextProgress) {
       progress = nextProgress;
       renderLevelButtons();
+    },
+    setMuted(muted) {
+      elements.mute.textContent = muted ? "Sound: Off" : "Sound: On";
+      elements.mute.setAttribute("aria-pressed", String(muted));
     },
     setGameState(state, hasNextLevel = false) {
       const isResult = state === "win" || state === "lose" || state === "complete";

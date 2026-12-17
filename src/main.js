@@ -16,6 +16,7 @@ import {
   updateDetectionMeter,
 } from "./stealth.js";
 import { createUI } from "./ui.js";
+import { createAudio } from "./audio.js";
 import { drawCollisionDebug, overlaps } from "./collision.js";
 import {
   applyLevelWin,
@@ -38,6 +39,8 @@ try {
   progressWarning = "Progress cannot be saved in this browser session.";
 }
 const ui = createUI(LEVELS, progress);
+const audio = createAudio();
+ui.setMuted(audio.isMuted());
 let currentLevel = LEVELS[0];
 const GAME_STATES = {
   MENU: "menu",
@@ -63,12 +66,16 @@ let lastFrame = 0;
 let message = "";
 let sceneTime = 0;
 let debugCollision = false;
+let introTimer = 0;
+let shakeTimer = 0;
+let transitionFade = 0;
 
 function setState(nextState) {
   if (!Object.values(GAME_STATES).includes(nextState)) {
     throw new Error(`Unknown game state: ${nextState}`);
   }
   state = nextState;
+  transitionFade = 0.78;
   ui.setGameState(state, currentLevel.id < progress.unlockedLevel);
 }
 
@@ -87,6 +94,8 @@ function startLevel(level = currentLevel) {
   detection = 0;
   score = 0;
   message = "";
+  introTimer = 2.4;
+  shakeTimer = 0;
   currentLevel.exit.open = false;
   setState(GAME_STATES.PLAYING);
 }
@@ -155,6 +164,9 @@ function finishLevel(nextState, reason) {
       console.error("Unable to save Train Sneak progress to localStorage.", error);
       progressWarning = "Progress could not be saved to this browser.";
     }
+    audio.play("win");
+  } else if (nextState === GAME_STATES.LOSE) {
+    audio.play("caught");
   }
   setState(nextState);
   if (isSuccess) {
