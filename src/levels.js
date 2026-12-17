@@ -89,6 +89,7 @@ export const LEVELS = [
     movingObstacles: [
       {
         id: "luggage-cart-1",
+        type: "luggage cart",
         x: 300,
         y: 294,
         width: 58,
@@ -101,6 +102,7 @@ export const LEVELS = [
       },
       {
         id: "luggage-cart-2",
+        type: "luggage cart",
         x: 605,
         y: 294,
         width: 58,
