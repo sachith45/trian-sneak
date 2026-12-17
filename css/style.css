@@ -141,6 +141,17 @@ canvas {
   background: #121b22;
 }
 
+.level-buttons {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.level-buttons[hidden] {
+  display: none;
+}
+
 .game-actions button {
   min-height: 38px;
   padding: 7px 14px;

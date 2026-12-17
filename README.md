@@ -4,13 +4,15 @@ Train Sneak is a small, beginner-friendly 2D stealth game made with HTML, CSS, J
 
 ## Playable levels
 
-Levels 1 and 2 introduce the core stealth mechanics:
+Levels 1–3 introduce the core stealth mechanics:
 
 - Main menu, level selection, and responsive Canvas layout
 - Keyboard movement and collision with carriage furniture
 - Marked hiding locations
 - Configurable guard patrols with visible vision cones
 - Level 2 moving luggage carts, narrow passages, and timing-based crossings
+- Level 3 with three guards using different patrol patterns, speeds, and vision zones
+- Multiple hiding locations for breaking line of sight
 - HUD with level, score, timer, detection meter, player status, pause, and restart controls
 - Timer counts up by default and counts down when a level defines a time limit
 - Win score rewards time and stealth: faster escapes and lower detection earn more points
@@ -20,7 +22,7 @@ Levels 1 and 2 introduce the core stealth mechanics:
 - `requestAnimationFrame` game loop with delta-time updates
 - On-screen keyboard input readout for movement, Space, and Esc keys
 
-Levels 3–6, cameras, sound, and saved level progression are planned for later phases.
+Levels 4–6, cameras, sound, and saved level progression are planned for later phases.
 
 ## Run locally
 
@@ -60,4 +62,4 @@ HTML5, CSS3, JavaScript modules, and the Canvas 2D API. There are no external li
 
 ## Guard patrols
 
-The guard in `src/levels.js` uses `waypoints`, `speed`, `pauseDuration`, and a `pattern`. The `pingPong` pattern turns around at the route ends and pauses there; `loop` follows the waypoint list and wraps to the beginning. Set `pauseAtWaypoints: true` to pause at intermediate points too.
+Guard configs in `src/levels.js` use `waypoints`, `speed`, `pauseDuration`, `pattern`, `visionRange`, and `visionAngle`. The `pingPong` pattern turns around at the route ends and pauses there; `loop` follows the waypoint list and wraps to the beginning. Set `pauseAtWaypoints: true` to pause at intermediate points too.
