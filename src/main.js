@@ -89,7 +89,7 @@ function finishLevel(nextState, reason) {
   setState(nextState);
   if (nextState === GAME_STATES.WIN) {
     window.dispatchEvent(new CustomEvent("level-complete", {
-      detail: { level: 1, score },
+      detail: { level: FIRST_LEVEL.id, score },
     }));
   }
 }
@@ -235,7 +235,7 @@ function draw() {
     context.fillStyle = "#f3d982";
     context.font = "bold 15px monospace";
     context.textAlign = "center";
-    context.fillText(`${FIRST_LEVEL.id}  ·  ${FIRST_LEVEL.displayName.toUpperCase()}`, canvas.width / 2, 302);
+    context.fillText(`${FIRST_LEVEL.id}  ·  ${FIRST_LEVEL.name.toUpperCase()}`, canvas.width / 2, 302);
     context.textAlign = "left";
   } else if (state === GAME_STATES.PAUSED) {
     drawOverlay("PAUSED", "Press Esc or choose Resume to continue.");

@@ -228,10 +228,16 @@ export function drawLevel(context, level, sceneTime = 0) {
     else drawLuggage(context, obstacle);
   }
 
+  const exitDoor = level.layout.interactables.find((target) => target.id === "exit");
   context.fillStyle = "#182129";
-  context.fillRect(level.layout.interactables.find((target) => target.id === "exit").x, 260, 66, 136);
+  context.fillRect(exitDoor.x, exitDoor.y, exitDoor.width, exitDoor.height);
   context.fillStyle = "#6b7779";
-  context.fillRect(881, 265, 55, 126);
+  context.fillRect(
+    exitDoor.x + 5,
+    exitDoor.y + 5,
+    exitDoor.width - 11,
+    exitDoor.height - 10,
+  );
   context.fillStyle = "#193b32";
   context.fillRect(level.exit.x, level.exit.y, level.exit.width, level.exit.height);
   if (level.exit.open) {
