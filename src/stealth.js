@@ -1,5 +1,8 @@
 import { overlaps } from "./collision.js";
 
+const DETECTION_FILL_RATE = 70;
+const DETECTION_DRAIN_RATE = 42;
+
 function getPlayerCenter(player) {
   return {
     x: player.x + player.width / 2,
@@ -44,11 +47,17 @@ export function toggleHiding(player, hideSpots) {
   return true;
 }
 
-export function measureDetection(player, guards, hideSpots = []) {
-  if (player.hidden && isInsideHidingSpot(player, hideSpots)) return 0;
-
+export function isPlayerInVision(player, guards, hideSpots = []) {
+  if (player.hidden && isInsideHidingSpot(player, hideSpots)) return false;
   const guardList = Array.isArray(guards) ? guards : [guards];
-  return guardList.some((guard) => playerIsInVisionCone(player, guard)) ? 100 : 0;
+  return guardList.some((guard) => playerIsInVisionCone(player, guard));
+}
+
+export function updateDetectionMeter(current, player, guards, hideSpots, deltaTime) {
+  const rate = isPlayerInVision(player, guards, hideSpots)
+    ? DETECTION_FILL_RATE
+    : -DETECTION_DRAIN_RATE;
+  return Math.max(0, Math.min(100, current + rate * Math.max(0, deltaTime)));
 }
 
 export function drawVisionCone(context, guard) {

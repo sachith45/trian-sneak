@@ -2,7 +2,7 @@ import { getPressedKeys, isDown, wasPressed, finishInputFrame } from "./input.js
 import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import { createGuard, drawGuard, updateGuard } from "./guard.js";
 import { FIRST_LEVEL, drawLevel } from "./level.js";
-import { drawVisionCone, measureDetection, toggleHiding } from "./stealth.js";
+import { drawVisionCone, toggleHiding, updateDetectionMeter } from "./stealth.js";
 import { createUI } from "./ui.js";
 import { drawCollisionDebug, overlaps } from "./collision.js";
 
@@ -171,7 +171,13 @@ function update(deltaTime) {
     return;
   }
   guards.forEach((guard) => updateGuard(guard, deltaTime));
-  detection = measureDetection(player, guards, FIRST_LEVEL.hideSpots);
+  detection = updateDetectionMeter(
+    detection,
+    player,
+    guards,
+    FIRST_LEVEL.hideSpots,
+    deltaTime,
+  );
 
   if (detection >= 100) {
     finishLevel(GAME_STATES.LOSE);
