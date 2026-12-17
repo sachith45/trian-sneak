@@ -9,7 +9,7 @@ This first phase contains one playable compartment and the foundations for futur
 - Main menu and responsive Canvas layout
 - Keyboard movement and collision with carriage furniture
 - Three marked hiding locations
-- One patrolling guard with a visible detection area
+- One patrolling guard with a visible, configurable vision cone
 - Detection meter, score, and elapsed-time HUD
 - Pause, restart, win, and lose states
 - Menu-to-level-select state flow and a visible game-state label
