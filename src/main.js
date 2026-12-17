@@ -111,7 +111,9 @@ function interactWith(target) {
 function drawInteractionPrompt(target) {
   const isExit = target.id === "exit";
   const prompt = isExit
-    ? `${FIRST_LEVEL.exit.open ? "SPACE · CLOSE DOOR" : "SPACE · OPEN DOOR"}  /  W · EXIT`
+    ? `${FIRST_LEVEL.exit.open ? "SPACE · CLOSE DOOR" : "SPACE · OPEN DOOR"}  /  ${
+      overlaps(player, FIRST_LEVEL.exit) ? "W · EXIT" : "MOVE CLOSER"
+    }`
     : "SPACE · CHECK LUGGAGE";
   context.save();
   context.strokeStyle = "#f4d77e";
