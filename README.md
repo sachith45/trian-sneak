@@ -51,3 +51,7 @@ Move into a yellow marked hiding area and press **S** to become hidden. The guar
 ## Technologies
 
 HTML5, CSS3, JavaScript modules, and the Canvas 2D API. There are no external libraries or image assets.
+
+## Guard patrols
+
+The guard in `src/level.js` uses `waypoints`, `speed`, `pauseDuration`, and a `pattern`. The `pingPong` pattern turns around at the route ends and pauses there; `loop` follows the waypoint list and wraps to the beginning. Set `pauseAtWaypoints: true` to pause at intermediate points too.
