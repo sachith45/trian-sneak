@@ -1,7 +1,9 @@
 import { overlaps } from "./collision.js";
+import { playerInCameraVision } from "./camera.js";
 
 const DETECTION_FILL_RATE = 70;
 const DETECTION_DRAIN_RATE = 42;
+const RESTRICTED_ZONE_FILL_RATE = 160;
 
 function getPlayerCenter(player) {
   return {
@@ -47,16 +49,32 @@ export function toggleHiding(player, hideSpots) {
   return true;
 }
 
-export function isPlayerInVision(player, guards, hideSpots = []) {
+export function isPlayerInVision(player, guards, hideSpots = [], cameras = []) {
   if (player.hidden && isInsideHidingSpot(player, hideSpots)) return false;
   const guardList = Array.isArray(guards) ? guards : [guards];
-  return guardList.some((guard) => playerIsInVisionCone(player, guard));
+  return guardList.some((guard) => playerIsInVisionCone(player, guard))
+    || cameras.some((camera) => playerInCameraVision(player, camera));
 }
 
-export function updateDetectionMeter(current, player, guards, hideSpots, deltaTime) {
-  const rate = isPlayerInVision(player, guards, hideSpots)
-    ? DETECTION_FILL_RATE
-    : -DETECTION_DRAIN_RATE;
+export function updateDetectionMeter(
+  current,
+  player,
+  guards,
+  hideSpots,
+  deltaTime,
+  cameras = [],
+  restrictedZones = [],
+  restrictedZoneFillRate = RESTRICTED_ZONE_FILL_RATE,
+) {
+  const safelyHidden = player.hidden && isInsideHidingSpot(player, hideSpots);
+  const playerCenter = getPlayerCenter(player);
+  const inRestrictedZone = !safelyHidden
+    && restrictedZones.some((zone) => overlaps(playerCenter, zone));
+  const rate = inRestrictedZone
+    ? restrictedZoneFillRate
+    : isPlayerInVision(player, guards, hideSpots, cameras)
+      ? DETECTION_FILL_RATE
+      : -DETECTION_DRAIN_RATE;
   return Math.max(0, Math.min(100, current + rate * Math.max(0, deltaTime)));
 }
 

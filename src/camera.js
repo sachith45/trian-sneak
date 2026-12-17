@@ -32,6 +32,7 @@ export function createCameras(configurations = []) {
     const startsAtMinimum = startAngle === minAngle;
     return {
       ...configuration,
+      pauseDuration,
       angle: startAngle,
       direction: 1,
       pauseTimer: startsAtMinimum ? pauseDuration : 0,
@@ -48,6 +49,7 @@ export function updateCameras(cameras, deltaTime) {
       continue;
     }
 
+    camera.safeWindow = false;
     camera.angle += camera.rotationSpeed * camera.direction * deltaTime;
     if (camera.angle >= camera.maxAngle) {
       camera.angle = camera.maxAngle;
