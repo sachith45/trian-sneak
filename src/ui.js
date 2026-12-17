@@ -32,7 +32,7 @@ export function createUI(levels) {
   return {
     elements,
     setGameState(state, hasNextLevel = false) {
-      if (state === "menu" || state === "win" || state === "lose") {
+      if (state === "menu" || state === "win" || state === "lose" || state === "complete") {
         elements.start.textContent = "Level Select";
       } else if (state === "levelSelect") {
         elements.start.textContent = "Start Level 1";
@@ -45,9 +45,10 @@ export function createUI(levels) {
       elements.pause.hidden = state !== "playing" && state !== "paused";
       elements.pause.textContent = state === "paused" ? "Resume" : "Pause";
       elements.restart.disabled = state === "menu" || state === "levelSelect";
-      const isResult = state === "win" || state === "lose";
+      const isResult = state === "win" || state === "lose" || state === "complete";
       elements.restart.hidden = state !== "playing" && state !== "paused";
       elements.retry.hidden = !isResult;
+      elements.retry.textContent = state === "complete" ? "Play Again" : "Retry";
       elements.next.hidden = state !== "win" || !hasNextLevel;
       elements.challengeOption.hidden = state !== "levelSelect" || !hasTimeChallenge;
       elements.levelOptions.hidden = state !== "levelSelect";

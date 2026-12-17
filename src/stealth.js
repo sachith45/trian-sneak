@@ -4,6 +4,8 @@ import { playerInCameraVision } from "./camera.js";
 const DETECTION_FILL_RATE = 70;
 const DETECTION_DRAIN_RATE = 42;
 const RESTRICTED_ZONE_FILL_RATE = 160;
+let nightOverlayCanvas;
+let nightOverlayContext;
 
 function getPlayerCenter(player) {
   return {
@@ -101,4 +103,80 @@ export function drawVisionCone(context, guard) {
   context.lineWidth = 1;
   context.stroke();
   context.restore();
+}
+
+function drawFlashlightShape(context, guard) {
+  const originX = guard.x + guard.width / 2;
+  const originY = guard.y + guard.height * 0.36;
+  const heading = guard.direction > 0 ? 0 : Math.PI;
+  const halfAngle = (guard.visionAngle * Math.PI) / 360;
+  context.beginPath();
+  context.moveTo(originX, originY);
+  context.arc(
+    originX,
+    originY,
+    guard.visionRange,
+    heading - halfAngle,
+    heading + halfAngle,
+  );
+  context.closePath();
+}
+
+export function drawNightOverlay(context, guards) {
+  const { width, height } = context.canvas;
+  if (!nightOverlayCanvas || nightOverlayCanvas.width !== width || nightOverlayCanvas.height !== height) {
+    nightOverlayCanvas = context.canvas.ownerDocument.createElement("canvas");
+    nightOverlayCanvas.width = width;
+    nightOverlayCanvas.height = height;
+    nightOverlayContext = nightOverlayCanvas.getContext("2d");
+    if (!nightOverlayContext) {
+      throw new Error("Unable to create the night-vision overlay canvas.");
+    }
+  }
+
+  nightOverlayContext.clearRect(0, 0, width, height);
+  nightOverlayContext.fillStyle = "rgba(4, 8, 18, 0.72)";
+  nightOverlayContext.fillRect(0, 0, width, height);
+  nightOverlayContext.globalCompositeOperation = "destination-out";
+  for (const guard of guards) {
+    const originX = guard.x + guard.width / 2;
+    const originY = guard.y + guard.height * 0.36;
+    const gradient = nightOverlayContext.createRadialGradient(
+      originX,
+      originY,
+      0,
+      originX,
+      originY,
+      guard.visionRange,
+    );
+    gradient.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+    gradient.addColorStop(0.78, "rgba(255, 255, 255, 0.82)");
+    gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+    nightOverlayContext.fillStyle = gradient;
+    drawFlashlightShape(nightOverlayContext, guard);
+    nightOverlayContext.fill();
+  }
+  nightOverlayContext.globalCompositeOperation = "source-over";
+  context.drawImage(nightOverlayCanvas, 0, 0);
+
+  for (const guard of guards) {
+    const originX = guard.x + guard.width / 2;
+    const originY = guard.y + guard.height * 0.36;
+    const gradient = context.createRadialGradient(
+      originX,
+      originY,
+      0,
+      originX,
+      originY,
+      guard.visionRange,
+    );
+    gradient.addColorStop(0, "rgba(255, 225, 160, 0.12)");
+    gradient.addColorStop(1, "rgba(255, 225, 160, 0)");
+    context.fillStyle = gradient;
+    drawFlashlightShape(context, guard);
+    context.fill();
+    context.strokeStyle = "rgba(255, 224, 153, 0.38)";
+    context.lineWidth = 1;
+    context.stroke();
+  }
 }

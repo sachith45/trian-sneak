@@ -9,7 +9,12 @@ import {
   drawMovingObstacles,
   updateMovingObstacles,
 } from "./obstacles.js";
-import { drawVisionCone, toggleHiding, updateDetectionMeter } from "./stealth.js";
+import {
+  drawNightOverlay,
+  drawVisionCone,
+  toggleHiding,
+  updateDetectionMeter,
+} from "./stealth.js";
 import { createUI } from "./ui.js";
 import { drawCollisionDebug, overlaps } from "./collision.js";
 
@@ -26,6 +31,7 @@ const GAME_STATES = {
   PAUSED: "paused",
   WIN: "win",
   LOSE: "lose",
+  COMPLETE: "complete",
 };
 
 let state = GAME_STATES.MENU;
@@ -70,7 +76,8 @@ function startLevel(level = currentLevel) {
 }
 
 function handlePrimaryAction() {
-  if (state === GAME_STATES.MENU || state === GAME_STATES.WIN || state === GAME_STATES.LOSE) {
+  if (state === GAME_STATES.MENU || state === GAME_STATES.WIN
+    || state === GAME_STATES.LOSE || state === GAME_STATES.COMPLETE) {
     setState(GAME_STATES.LEVEL_SELECT);
   } else if (state === GAME_STATES.LEVEL_SELECT) {
     startLevel(LEVELS[0]);
@@ -97,11 +104,19 @@ function pauseGame() {
   }
 }
 
+function finishAtExit() {
+  finishLevel(currentLevel.rules.finalEscape ? GAME_STATES.COMPLETE : GAME_STATES.WIN);
+}
+
 function finishLevel(nextState, reason) {
-  message = nextState === GAME_STATES.WIN
-    ? "COMPARTMENT CLEARED!"
-    : reason || "SPOTTED BY THE GUARD";
-  if (nextState === GAME_STATES.WIN) {
+  const isComplete = nextState === GAME_STATES.COMPLETE;
+  const isSuccess = nextState === GAME_STATES.WIN || isComplete;
+  message = isComplete
+    ? "TRAIN SNEAK COMPLETE!"
+    : nextState === GAME_STATES.WIN
+      ? "COMPARTMENT CLEARED!"
+      : reason || "SPOTTED BY THE GUARD";
+  if (isSuccess) {
     const timeBonus = Number.isFinite(activeTimeLimit)
       ? Math.floor(Math.max(0, activeTimeLimit - elapsed)) * 10
       : Math.max(0, 300 - Math.floor(elapsed));
@@ -109,9 +124,9 @@ function finishLevel(nextState, reason) {
     score = 100 + timeBonus + stealthBonus;
   }
   setState(nextState);
-  if (nextState === GAME_STATES.WIN) {
+  if (isSuccess) {
     window.dispatchEvent(new CustomEvent("level-complete", {
-      detail: { level: currentLevel.id, score },
+      detail: { level: currentLevel.id, score, gameComplete: isComplete },
     }));
   }
 }
@@ -188,7 +203,7 @@ function update(deltaTime) {
     return;
   }
   if (wasPressed("KeyW") && overlaps(player, currentLevel.exit)) {
-    finishLevel(GAME_STATES.WIN);
+    finishAtExit();
     return;
   }
   if (wasPressed("KeyS")) {
@@ -210,7 +225,7 @@ function update(deltaTime) {
     down: isDown("ArrowDown"),
   }, deltaTime, currentLevel, movingObstacles);
   if (wasPressed("KeyW") && overlaps(player, currentLevel.exit)) {
-    finishLevel(GAME_STATES.WIN);
+    finishAtExit();
     return;
   }
   guards.forEach((guard) => updateGuard(guard, deltaTime));
@@ -248,9 +263,14 @@ function draw() {
   drawLevel(context, currentLevel, sceneTime);
   drawMovingObstacles(context, movingObstacles);
   drawCameras(context, cameras);
-  guards.forEach((guard) => drawVisionCone(context, guard));
+  if (!currentLevel.rules.nightMode) {
+    guards.forEach((guard) => drawVisionCone(context, guard));
+  }
   guards.forEach((guard) => drawGuard(context, guard));
   drawPlayer(context, player);
+  if (currentLevel.rules.nightMode) {
+    drawNightOverlay(context, guards);
+  }
 
   if (state === GAME_STATES.MENU) {
     drawOverlay("TRAIN SNEAK", "Sneak across the carriage and reach the green exit.");
@@ -269,6 +289,16 @@ function draw() {
     context.textAlign = "left";
   } else if (state === GAME_STATES.PAUSED) {
     drawOverlay("PAUSED", "Press Esc or choose Resume to continue.");
+  } else if (state === GAME_STATES.COMPLETE) {
+    const totalSeconds = Math.floor(elapsed);
+    const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+    const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+    drawOverlay("TRAIN SNEAK COMPLETE!", `Final score: ${score}  ·  Escape time: ${minutes}:${seconds}`);
+    context.fillStyle = "#c4d2d3";
+    context.font = "13px monospace";
+    context.textAlign = "center";
+    context.fillText("You made it off the train. Play Again or choose a level.", canvas.width / 2, 302);
+    context.textAlign = "left";
   } else if (state === GAME_STATES.WIN || state === GAME_STATES.LOSE) {
     const timeLimit = activeTimeLimit;
     const resultTime = Number.isFinite(timeLimit) ? Math.max(0, timeLimit - elapsed) : elapsed;
