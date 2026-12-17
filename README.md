@@ -4,7 +4,7 @@ Train Sneak is a small, beginner-friendly 2D stealth game made with HTML, CSS, J
 
 ## Playable levels
 
-Levels 1–4 introduce the core stealth mechanics:
+All six compartments are playable and introduce increasingly difficult stealth challenges:
 
 - Main menu, level selection, and responsive Canvas layout
 - Keyboard movement and collision with carriage furniture
@@ -14,6 +14,10 @@ Levels 1–4 introduce the core stealth mechanics:
 - Level 3 with three guards using different patrol patterns, speeds, and vision zones
 - Multiple hiding locations for breaking line of sight
 - Level 4 with rotating cameras, fast-filling restricted zones, and timed safe windows
+- Level 5 with a dark flashlight-lit train, faster guards, extra carts, and an optional 90-second challenge
+- Level 6 combines patrols, cameras, carts, restricted routes, and a final escape screen
+- Main menu with Play, Level Select, and Controls; locked levels unlock after a successful escape
+- Local progress and per-level best scores saved in `localStorage`
 - HUD with level, score, timer, detection meter, player status, pause, and restart controls
 - Timer counts up by default and counts down when a level defines a time limit
 - Win score rewards time and stealth: faster escapes and lower detection earn more points
@@ -23,7 +27,7 @@ Levels 1–4 introduce the core stealth mechanics:
 - `requestAnimationFrame` game loop with delta-time updates
 - On-screen keyboard input readout for movement, Space, and Esc keys
 
-Levels 5–6, sound, and saved level progression are planned for later phases.
+Sound effects are planned for a later phase.
 
 ## Run locally
 
@@ -56,6 +60,7 @@ Move into a yellow marked hiding area and press **S** to become hidden. The guar
 - `src/levels.js` — data-driven level definitions (layout, hiding spots, guards, cameras, restricted zones, exit, and rules)
 - `src/level.js` — train-compartment rendering
 - `src/obstacles.js` — moving luggage-cart updates, collision behavior, and drawing
+- `src/storage.js` — unlocked-level progress and best-score persistence
 - `src/ui.js` — HUD and button updates
 
 ## Technologies

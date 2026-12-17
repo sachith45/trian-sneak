@@ -17,16 +17,32 @@ import {
 } from "./stealth.js";
 import { createUI } from "./ui.js";
 import { drawCollisionDebug, overlaps } from "./collision.js";
+import {
+  applyLevelWin,
+  createDefaultProgress,
+  loadProgress,
+  saveProgress,
+} from "./storage.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
 if (!context) throw new Error("This browser does not support the canvas drawing context.");
 
-const ui = createUI(LEVELS);
+let progressWarning = "";
+let progress;
+try {
+  progress = loadProgress(LEVELS.length);
+} catch (error) {
+  console.error("Unable to read Train Sneak progress from localStorage.", error);
+  progress = createDefaultProgress();
+  progressWarning = "Progress cannot be saved in this browser session.";
+}
+const ui = createUI(LEVELS, progress);
 let currentLevel = LEVELS[0];
 const GAME_STATES = {
   MENU: "menu",
   LEVEL_SELECT: "levelSelect",
+  CONTROLS: "controls",
   PLAYING: "playing",
   PAUSED: "paused",
   WIN: "win",
@@ -53,7 +69,7 @@ function setState(nextState) {
     throw new Error(`Unknown game state: ${nextState}`);
   }
   state = nextState;
-  ui.setGameState(state, currentLevel.id < LEVELS.length);
+  ui.setGameState(state, currentLevel.id < progress.unlockedLevel);
 }
 
 function startLevel(level = currentLevel) {
@@ -75,20 +91,28 @@ function startLevel(level = currentLevel) {
   setState(GAME_STATES.PLAYING);
 }
 
-function handlePrimaryAction() {
-  if (state === GAME_STATES.MENU || state === GAME_STATES.WIN
-    || state === GAME_STATES.LOSE || state === GAME_STATES.COMPLETE) {
-    setState(GAME_STATES.LEVEL_SELECT);
-  } else if (state === GAME_STATES.LEVEL_SELECT) {
-    startLevel(LEVELS[0]);
-  }
+function startLatestUnlockedLevel() {
+  const level = LEVELS.find((item) => item.id === progress.unlockedLevel) ?? LEVELS[0];
+  startLevel(level);
+}
+
+function showLevelSelect() {
+  setState(GAME_STATES.LEVEL_SELECT);
+}
+
+function showControls() {
+  setState(GAME_STATES.CONTROLS);
+}
+
+function returnToMenu() {
+  setState(GAME_STATES.MENU);
 }
 
 function handleNext() {
   if (state !== GAME_STATES.WIN) return;
   const currentIndex = LEVELS.indexOf(currentLevel);
   const nextLevel = LEVELS[currentIndex + 1];
-  if (nextLevel) {
+  if (nextLevel && nextLevel.id <= progress.unlockedLevel) {
     startLevel(nextLevel);
     return;
   }
@@ -122,6 +146,15 @@ function finishLevel(nextState, reason) {
       : Math.max(0, 300 - Math.floor(elapsed));
     const stealthBonus = Math.round(100 - detection);
     score = 100 + timeBonus + stealthBonus;
+    progress = applyLevelWin(progress, currentLevel.id, score, LEVELS.length);
+    ui.updateProgress(progress);
+    try {
+      saveProgress(progress);
+      progressWarning = "";
+    } catch (error) {
+      console.error("Unable to save Train Sneak progress to localStorage.", error);
+      progressWarning = "Progress could not be saved to this browser.";
+    }
   }
   setState(nextState);
   if (isSuccess) {
@@ -279,7 +312,7 @@ function draw() {
     context.fillStyle = "#c4d2d3";
     context.font = "14px monospace";
     context.textAlign = "center";
-    context.fillText("Choose a level to begin", canvas.width / 2, 302);
+    context.fillText("Play, choose a level, or review the controls", canvas.width / 2, 302);
     context.textAlign = "left";
   } else if (state === GAME_STATES.LEVEL_SELECT) {
     drawOverlay("LEVEL SELECT", message || "Choose a compartment to begin.");
@@ -289,17 +322,24 @@ function draw() {
     const levelNames = LEVELS.map((level) => `${level.id} · ${level.name.toUpperCase()}`).join("   ");
     context.fillText(levelNames, canvas.width / 2, 302);
     context.textAlign = "left";
+  } else if (state === GAME_STATES.CONTROLS) {
+    drawOverlay("CONTROLS", "A/D move · W exit · S hide · Space interact · Esc pause");
   } else if (state === GAME_STATES.PAUSED) {
     drawOverlay("PAUSED", "Press Esc or choose Resume to continue.");
   } else if (state === GAME_STATES.COMPLETE) {
     const totalSeconds = Math.floor(elapsed);
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
     const seconds = (totalSeconds % 60).toString().padStart(2, "0");
-    drawOverlay("TRAIN SNEAK COMPLETE!", `Final score: ${score}  ·  Escape time: ${minutes}:${seconds}`);
+    const bestScore = progress.bestScores[currentLevel.id] ?? score;
+    drawOverlay(
+      "TRAIN SNEAK COMPLETE!",
+      `Final score: ${score}  ·  Best: ${bestScore}  ·  Escape: ${minutes}:${seconds}`,
+    );
     context.fillStyle = "#c4d2d3";
     context.font = "13px monospace";
     context.textAlign = "center";
     context.fillText("You made it off the train. Play Again or choose a level.", canvas.width / 2, 302);
+    if (progressWarning) context.fillText(progressWarning, canvas.width / 2, 326);
     context.textAlign = "left";
   } else if (state === GAME_STATES.WIN || state === GAME_STATES.LOSE) {
     const timeLimit = activeTimeLimit;
@@ -308,7 +348,8 @@ function draw() {
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
     const seconds = (totalSeconds % 60).toString().padStart(2, "0");
     const timeLabel = Number.isFinite(timeLimit) ? "Time left" : "Time";
-    drawOverlay(message, `Score: ${score}  ·  ${timeLabel}: ${minutes}:${seconds}`);
+    const bestScore = progress.bestScores[currentLevel.id] ?? 0;
+    drawOverlay(message, `Score: ${score}  ·  Best: ${bestScore}  ·  ${timeLabel}: ${minutes}:${seconds}`);
     context.fillStyle = "#c4d2d3";
     context.font = "13px monospace";
     context.textAlign = "center";
@@ -317,6 +358,7 @@ function draw() {
       canvas.width / 2,
       302,
     );
+    if (progressWarning) context.fillText(progressWarning, canvas.width / 2, 326);
     context.textAlign = "left";
   } else if (message) {
     context.fillStyle = "#10191dcc";
@@ -361,13 +403,19 @@ function frame(timestamp) {
   window.requestAnimationFrame(frame);
 }
 
-ui.elements.start.addEventListener("click", handlePrimaryAction);
+ui.elements.play.addEventListener("click", startLatestUnlockedLevel);
+ui.elements.menuLevelSelect.addEventListener("click", showLevelSelect);
+ui.elements.controls.addEventListener("click", showControls);
+ui.elements.back.addEventListener("click", returnToMenu);
+ui.elements.start.addEventListener("click", showLevelSelect);
 ui.elements.restart.addEventListener("click", () => startLevel());
 ui.elements.retry.addEventListener("click", () => startLevel());
 ui.elements.next.addEventListener("click", handleNext);
 for (const level of LEVELS) {
-  ui.elements.levelButtons.get(level.id).addEventListener("click", () => startLevel(level));
+  ui.elements.levelButtons.get(level.id).addEventListener("click", () => {
+    if (level.id <= progress.unlockedLevel) startLevel(level);
+  });
 }
 ui.elements.pause.addEventListener("click", pauseGame);
-ui.setGameState(state, currentLevel.id < LEVELS.length);
+ui.setGameState(state, currentLevel.id < progress.unlockedLevel);
 window.requestAnimationFrame(frame);
