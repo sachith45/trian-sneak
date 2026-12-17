@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111820">
+    <title>Train Sneak</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="page-header">
+        <p class="eyebrow">A pixel-art stealth game</p>
+        <h1>Train Sneak</h1>
+      </header>
+
+      <section class="game-panel" aria-label="Train Sneak game">
+        <div class="game-topbar">
+          <div class="readout"><span>LEVEL</span><strong id="level-value">1 · First Class</strong></div>
+          <div class="readout"><span>SCORE</span><strong id="score-value">0</strong></div>
+          <div class="readout"><span>TIME</span><strong id="time-value">00:00</strong></div>
+          <div class="readout player-readout"><span>STATUS</span><strong id="status-value">Ready</strong></div>
+          <div class="alert-readout">
+            <label for="detection-meter">DETECTION</label>
+            <meter id="detection-meter" min="0" max="100" value="0">0%</meter>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="game-canvas" width="960" height="540" aria-label="Train compartment game canvas">
+            Your browser does not support HTML Canvas.
+          </canvas>
+        </div>
+
+        <nav class="game-actions" aria-label="Game controls">
+          <button id="start-button" class="button button-primary" type="button">Start Level</button>
+          <button id="pause-button" type="button" disabled>Pause</button>
+          <button id="restart-button" type="button" disabled>Restart</button>
+        </nav>
+      </section>
+
+      <section class="help-panel" aria-label="How to play">
+        <h2>How to play</h2>
+        <p><kbd>A</kbd>/<kbd>←</kbd> and <kbd>D</kbd>/<kbd>→</kbd> move along the carriage. <kbd>W</kbd>/<kbd>↑</kbd> changes lanes. Press <kbd>S</kbd> near a marked seat or luggage spot to hide.</p>
+        <p>Stay out of the guard’s sight, then reach the green door at the far end. Press <kbd>Esc</kbd> to pause.</p>
+      </section>
+      <footer>Phase 1: the first train compartment. More levels will arrive in later phases.</footer>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,174 @@
+import { isDown, wasPressed, finishInputFrame } from "./input.js";
+import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
+import { createGuard, drawGuard, updateGuard } from "./guard.js";
+import { FIRST_LEVEL, drawLevel } from "./level.js";
+import { measureDetection, toggleHiding } from "./stealth.js";
+import { createUI } from "./ui.js";
+import { overlaps } from "./collision.js";
+
+const canvas = document.querySelector("#game-canvas");
+const context = canvas.getContext("2d");
+if (!context) throw new Error("This browser does not support the canvas drawing context.");
+
+const ui = createUI();
+const GAME_STATES = {
+  MENU: "menu",
+  PLAYING: "playing",
+  PAUSED: "paused",
+  WON: "won",
+  LOST: "lost",
+};
+
+let state = GAME_STATES.MENU;
+let player = createPlayer();
+let guard = createGuard(FIRST_LEVEL.guard);
+let elapsed = 0;
+let score = 0;
+let detection = 0;
+let lastFrame = 0;
+let message = "";
+
+function resetLevel() {
+  player = createPlayer();
+  guard = createGuard(FIRST_LEVEL.guard);
+  elapsed = 0;
+  detection = 0;
+  score = 0;
+  message = "";
+  state = GAME_STATES.PLAYING;
+  ui.setGameState(state);
+}
+
+function pauseGame() {
+  if (state === GAME_STATES.PLAYING) {
+    state = GAME_STATES.PAUSED;
+  } else if (state === GAME_STATES.PAUSED) {
+    state = GAME_STATES.PLAYING;
+  } else {
+    return;
+  }
+  ui.setGameState(state);
+}
+
+function finishLevel(nextState) {
+  state = nextState;
+  message = nextState === GAME_STATES.WON ? "COMPARTMENT CLEARED!" : "SPOTTED BY THE GUARD";
+  if (nextState === GAME_STATES.WON) {
+    score = 100 + Math.max(0, 300 - Math.floor(elapsed)) + (detection === 0 ? 100 : 0);
+  }
+  ui.setGameState(state);
+}
+
+function update(deltaTime) {
+  if (wasPressed("Escape")) {
+    pauseGame();
+  }
+  if (state !== GAME_STATES.PLAYING) return;
+
+  elapsed += deltaTime;
+  if (wasPressed("KeyS")) {
+    const changed = toggleHiding(player, FIRST_LEVEL.hideSpots);
+    if (!changed) message = "Move into a marked HIDE area first.";
+    else message = player.hidden ? "Hidden in cover." : "";
+  }
+
+  updatePlayer(player, {
+    left: isDown("KeyA", "ArrowLeft"),
+    right: isDown("KeyD", "ArrowRight"),
+    up: isDown("KeyW", "ArrowUp"),
+    down: isDown("ArrowDown"),
+  }, deltaTime, FIRST_LEVEL);
+  updateGuard(guard, deltaTime);
+  detection = measureDetection(player, guard);
+
+  if (detection >= 100) {
+    finishLevel(GAME_STATES.LOST);
+    return;
+  }
+  if (overlaps(player, FIRST_LEVEL.exit)) {
+    finishLevel(GAME_STATES.WON);
+  }
+}
+
+function drawDetectionZone() {
+  if (guard.direction > 0) {
+    context.fillStyle = "rgba(227, 80, 63, 0.13)";
+    context.beginPath();
+    context.moveTo(guard.x + guard.width, guard.y + guard.height / 2);
+    context.lineTo(guard.x + guard.width + 230, guard.y - 76);
+    context.lineTo(guard.x + guard.width + 230, guard.y + guard.height + 76);
+    context.closePath();
+    context.fill();
+  } else {
+    context.fillStyle = "rgba(227, 80, 63, 0.13)";
+    context.beginPath();
+    context.moveTo(guard.x, guard.y + guard.height / 2);
+    context.lineTo(guard.x - 230, guard.y - 76);
+    context.lineTo(guard.x - 230, guard.y + guard.height + 76);
+    context.closePath();
+    context.fill();
+  }
+}
+
+function drawOverlay(title, subtitle) {
+  context.fillStyle = "rgba(8, 13, 17, 0.76)";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.textAlign = "center";
+  context.fillStyle = "#f3c96b";
+  context.font = "bold 34px monospace";
+  context.fillText(title, canvas.width / 2, 226);
+  context.fillStyle = "#edf0e9";
+  context.font = "16px monospace";
+  context.fillText(subtitle, canvas.width / 2, 266);
+  context.textAlign = "left";
+}
+
+function draw() {
+  drawLevel(context, FIRST_LEVEL);
+  drawDetectionZone();
+  drawGuard(context, guard);
+  drawPlayer(context, player);
+
+  if (state === GAME_STATES.MENU) {
+    drawOverlay("TRAIN SNEAK", "Sneak across the carriage and reach the green exit.");
+    context.fillStyle = "#c4d2d3";
+    context.font = "14px monospace";
+    context.textAlign = "center";
+    context.fillText("Press START LEVEL to begin", canvas.width / 2, 302);
+    context.textAlign = "left";
+  } else if (state === GAME_STATES.PAUSED) {
+    drawOverlay("PAUSED", "Press Esc or choose Resume to continue.");
+  } else if (state === GAME_STATES.WON || state === GAME_STATES.LOST) {
+    drawOverlay(message, state === GAME_STATES.WON
+      ? `Final score: ${score} · Choose Play Again to try once more.`
+      : "Choose Restart to try the compartment again.");
+  } else if (message) {
+    context.fillStyle = "#10191dcc";
+    context.fillRect(292, 12, 376, 30);
+    context.fillStyle = "#f3d982";
+    context.font = "13px monospace";
+    context.textAlign = "center";
+    context.fillText(message, canvas.width / 2, 32);
+    context.textAlign = "left";
+  }
+}
+
+function frame(timestamp) {
+  const deltaTime = lastFrame === 0 ? 0 : Math.min((timestamp - lastFrame) / 1000, 0.05);
+  lastFrame = timestamp;
+  update(deltaTime);
+  draw();
+
+  const status = state === GAME_STATES.PLAYING
+    ? (player.hidden ? "Hidden" : "Sneaking")
+    : state[0].toUpperCase() + state.slice(1);
+  ui.update({ score, elapsed, detection, status });
+  finishInputFrame();
+  window.requestAnimationFrame(frame);
+}
+
+ui.elements.start.addEventListener("click", resetLevel);
+ui.elements.restart.addEventListener("click", resetLevel);
+ui.elements.pause.addEventListener("click", pauseGame);
+ui.setGameState(state);
+window.requestAnimationFrame(frame);
