@@ -29,6 +29,7 @@ You can open `index.html` directly in a modern browser. If the browser blocks Ja
 - **W / Up Arrow** — move up into another lane
 - **S** — hide or leave cover when inside a marked `HIDE` area
 - **Esc** — pause or resume
+- **B** — toggle collision-box debug mode
 
 Move into a yellow marked hiding area and press **S** to become hidden. The guard cannot detect you while you are hidden. Stay out of the guard's red field of view and touch the green exit door to clear the compartment.
 

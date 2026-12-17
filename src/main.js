@@ -4,7 +4,7 @@ import { createGuard, drawGuard, updateGuard } from "./guard.js";
 import { FIRST_LEVEL, drawLevel } from "./level.js";
 import { measureDetection, toggleHiding } from "./stealth.js";
 import { createUI } from "./ui.js";
-import { overlaps } from "./collision.js";
+import { drawCollisionDebug, overlaps } from "./collision.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
@@ -29,6 +29,7 @@ let detection = 0;
 let lastFrame = 0;
 let message = "";
 let sceneTime = 0;
+let debugCollision = false;
 
 function setState(nextState) {
   if (!Object.values(GAME_STATES).includes(nextState)) {
@@ -73,6 +74,9 @@ function finishLevel(nextState) {
 }
 
 function update(deltaTime) {
+  if (wasPressed("KeyB")) {
+    debugCollision = !debugCollision;
+  }
   if (wasPressed("Escape")) {
     pauseGame();
   }
@@ -170,6 +174,10 @@ function draw() {
     context.textAlign = "center";
     context.fillText(message, canvas.width / 2, 32);
     context.textAlign = "left";
+  }
+
+  if (debugCollision) {
+    drawCollisionDebug(context, FIRST_LEVEL, player);
   }
 }
 

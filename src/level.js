@@ -1,17 +1,17 @@
 export const FIRST_LEVEL = {
   name: "First Class",
-  playBounds: { x: 28, y: 118, width: 904, height: 384 },
-  exit: { x: 890, y: 277, width: 42, height: 104 },
+  playBounds: { x: 28, y: 118, width: 904, height: 384, solid: true },
+  exit: { x: 890, y: 277, width: 42, height: 104, solid: false },
   guard: { startX: 405, minX: 350, maxX: 660, y: 300, speed: 74 },
   obstacles: [
-    { x: 188, y: 179, width: 148, height: 66, type: "seat" },
-    { x: 374, y: 388, width: 92, height: 67, type: "luggage" },
-    { x: 698, y: 175, width: 116, height: 69, type: "seat" },
+    { x: 188, y: 179, width: 148, height: 66, type: "seat", solid: true },
+    { x: 374, y: 388, width: 92, height: 67, type: "luggage", solid: true },
+    { x: 698, y: 175, width: 116, height: 69, type: "seat", solid: true },
   ],
   hideSpots: [
-    { x: 178, y: 247, width: 168, height: 90, type: "seat" },
-    { x: 368, y: 290, width: 104, height: 92, type: "luggage" },
-    { x: 688, y: 246, width: 136, height: 90, type: "seat" },
+    { x: 178, y: 247, width: 168, height: 90, type: "seat", solid: false },
+    { x: 368, y: 290, width: 104, height: 92, type: "luggage", solid: false },
+    { x: 688, y: 246, width: 136, height: 90, type: "seat", solid: false },
   ],
 };
 

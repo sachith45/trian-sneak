@@ -13,6 +13,7 @@ const visibleKeys = [
   ["ArrowDown", "↓"],
   ["Space", "SPACE"],
   ["Escape", "ESC"],
+  ["KeyB", "B"],
 ];
 
 window.addEventListener("keydown", (event) => {
