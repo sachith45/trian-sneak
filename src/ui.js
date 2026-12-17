@@ -1,4 +1,4 @@
-export function createUI() {
+export function createUI(levels) {
   const elements = {
     level: document.querySelector("#level-value"),
     score: document.querySelector("#score-value"),
@@ -13,12 +13,22 @@ export function createUI() {
     restart: document.querySelector("#restart-button"),
     retry: document.querySelector("#retry-button"),
     next: document.querySelector("#next-button"),
-    levelTwo: document.querySelector("#level-two-button"),
+    levelOptions: document.querySelector("#level-buttons"),
+    levelButtons: new Map(),
   };
+
+  for (const level of levels) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `Level ${level.id}: ${level.name}`;
+    button.dataset.levelId = String(level.id);
+    elements.levelOptions.append(button);
+    elements.levelButtons.set(level.id, button);
+  }
 
   return {
     elements,
-    setGameState(state, hasNextLevel = false, hasLevelTwo = false) {
+    setGameState(state, hasNextLevel = false) {
       if (state === "menu" || state === "win" || state === "lose") {
         elements.start.textContent = "Level Select";
       } else if (state === "levelSelect") {
@@ -27,14 +37,16 @@ export function createUI() {
         elements.start.textContent = "Level Select";
       }
       elements.start.disabled = state === "playing" || state === "paused";
+      elements.start.hidden = state === "levelSelect";
       elements.pause.disabled = state !== "playing" && state !== "paused";
+      elements.pause.hidden = state !== "playing" && state !== "paused";
       elements.pause.textContent = state === "paused" ? "Resume" : "Pause";
       elements.restart.disabled = state === "menu" || state === "levelSelect";
       const isResult = state === "win" || state === "lose";
-      elements.restart.hidden = isResult;
+      elements.restart.hidden = state !== "playing" && state !== "paused";
       elements.retry.hidden = !isResult;
       elements.next.hidden = state !== "win" || !hasNextLevel;
-      elements.levelTwo.hidden = state !== "levelSelect" || !hasLevelTwo;
+      elements.levelOptions.hidden = state !== "levelSelect";
       elements.gameState.textContent = state;
     },
     update({ levelNumber, levelName, score, elapsed, timeLimit, detection, state, status, pressedKeys }) {

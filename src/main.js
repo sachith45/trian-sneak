@@ -16,7 +16,7 @@ const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
 if (!context) throw new Error("This browser does not support the canvas drawing context.");
 
-const ui = createUI();
+const ui = createUI(LEVELS);
 let currentLevel = LEVELS[0];
 const GAME_STATES = {
   MENU: "menu",
@@ -44,7 +44,7 @@ function setState(nextState) {
     throw new Error(`Unknown game state: ${nextState}`);
   }
   state = nextState;
-  ui.setGameState(state, currentLevel.id < LEVELS.length, LEVELS.length > 1);
+  ui.setGameState(state, currentLevel.id < LEVELS.length);
 }
 
 function startLevel(level = currentLevel) {
@@ -320,7 +320,9 @@ ui.elements.start.addEventListener("click", handlePrimaryAction);
 ui.elements.restart.addEventListener("click", startLevel);
 ui.elements.retry.addEventListener("click", startLevel);
 ui.elements.next.addEventListener("click", handleNext);
-ui.elements.levelTwo.addEventListener("click", () => startLevel(LEVELS[1]));
+for (const level of LEVELS) {
+  ui.elements.levelButtons.get(level.id).addEventListener("click", () => startLevel(level));
+}
 ui.elements.pause.addEventListener("click", pauseGame);
-ui.setGameState(state, currentLevel.id < LEVELS.length, LEVELS.length > 1);
+ui.setGameState(state, currentLevel.id < LEVELS.length);
 window.requestAnimationFrame(frame);
