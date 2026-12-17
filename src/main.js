@@ -317,8 +317,8 @@ function frame(timestamp) {
 }
 
 ui.elements.start.addEventListener("click", handlePrimaryAction);
-ui.elements.restart.addEventListener("click", startLevel);
-ui.elements.retry.addEventListener("click", startLevel);
+ui.elements.restart.addEventListener("click", () => startLevel());
+ui.elements.retry.addEventListener("click", () => startLevel());
 ui.elements.next.addEventListener("click", handleNext);
 for (const level of LEVELS) {
   ui.elements.levelButtons.get(level.id).addEventListener("click", () => startLevel(level));
