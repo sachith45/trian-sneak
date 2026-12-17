@@ -34,6 +34,7 @@ let guards = currentLevel.guards.map((config) => createGuard(config));
 let movingObstacles = createMovingObstacles(currentLevel.movingObstacles);
 let cameras = createCameras(currentLevel.cameras ?? []);
 let elapsed = 0;
+let activeTimeLimit = null;
 let score = 0;
 let detection = 0;
 let lastFrame = 0;
@@ -51,6 +52,11 @@ function setState(nextState) {
 
 function startLevel(level = currentLevel) {
   currentLevel = level;
+  activeTimeLimit = Number.isFinite(currentLevel.rules.timeLimit)
+    ? currentLevel.rules.timeLimit
+    : ui.elements.challengeToggle.checked
+      ? currentLevel.rules.optionalTimeLimit ?? null
+      : null;
   player = createPlayer();
   guards = currentLevel.guards.map((config) => createGuard(config));
   movingObstacles = createMovingObstacles(currentLevel.movingObstacles);
@@ -96,9 +102,8 @@ function finishLevel(nextState, reason) {
     ? "COMPARTMENT CLEARED!"
     : reason || "SPOTTED BY THE GUARD";
   if (nextState === GAME_STATES.WIN) {
-    const timeLimit = currentLevel.rules.timeLimit;
-    const timeBonus = Number.isFinite(timeLimit)
-      ? Math.floor(Math.max(0, timeLimit - elapsed)) * 10
+    const timeBonus = Number.isFinite(activeTimeLimit)
+      ? Math.floor(Math.max(0, activeTimeLimit - elapsed)) * 10
       : Math.max(0, 300 - Math.floor(elapsed));
     const stealthBonus = Math.round(100 - detection);
     score = 100 + timeBonus + stealthBonus;
@@ -178,7 +183,7 @@ function update(deltaTime) {
   if (state !== GAME_STATES.PLAYING) return;
 
   elapsed += deltaTime;
-  if (Number.isFinite(currentLevel.rules.timeLimit) && elapsed >= currentLevel.rules.timeLimit) {
+  if (Number.isFinite(activeTimeLimit) && elapsed >= activeTimeLimit) {
     finishLevel(GAME_STATES.LOSE, "TIME RAN OUT");
     return;
   }
@@ -265,7 +270,7 @@ function draw() {
   } else if (state === GAME_STATES.PAUSED) {
     drawOverlay("PAUSED", "Press Esc or choose Resume to continue.");
   } else if (state === GAME_STATES.WIN || state === GAME_STATES.LOSE) {
-    const timeLimit = currentLevel.rules.timeLimit;
+    const timeLimit = activeTimeLimit;
     const resultTime = Number.isFinite(timeLimit) ? Math.max(0, timeLimit - elapsed) : elapsed;
     const totalSeconds = Math.floor(resultTime);
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
@@ -314,7 +319,7 @@ function frame(timestamp) {
     levelName: currentLevel.displayName,
     score,
     elapsed,
-    timeLimit: currentLevel.rules.timeLimit,
+    timeLimit: activeTimeLimit,
     detection,
     state,
     status,

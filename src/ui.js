@@ -13,9 +13,12 @@ export function createUI(levels) {
     restart: document.querySelector("#restart-button"),
     retry: document.querySelector("#retry-button"),
     next: document.querySelector("#next-button"),
+    challengeOption: document.querySelector("#challenge-option"),
+    challengeToggle: document.querySelector("#challenge-toggle"),
     levelOptions: document.querySelector("#level-buttons"),
     levelButtons: new Map(),
   };
+  const hasTimeChallenge = levels.some((level) => Number.isFinite(level.rules.optionalTimeLimit));
 
   for (const level of levels) {
     const button = document.createElement("button");
@@ -46,6 +49,7 @@ export function createUI(levels) {
       elements.restart.hidden = state !== "playing" && state !== "paused";
       elements.retry.hidden = !isResult;
       elements.next.hidden = state !== "win" || !hasNextLevel;
+      elements.challengeOption.hidden = state !== "levelSelect" || !hasTimeChallenge;
       elements.levelOptions.hidden = state !== "levelSelect";
       elements.gameState.textContent = state;
     },
