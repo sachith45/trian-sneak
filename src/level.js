@@ -1,7 +1,11 @@
 export const FIRST_LEVEL = {
   name: "First Class",
   playBounds: { x: 28, y: 118, width: 904, height: 384, solid: true },
-  exit: { x: 890, y: 277, width: 42, height: 104, solid: false },
+  exit: { x: 890, y: 277, width: 42, height: 104, solid: false, open: false },
+  interactables: [
+    { id: "luggage", x: 374, y: 388, width: 92, height: 67, range: 88, solid: false },
+    { id: "exit", x: 876, y: 260, width: 66, height: 136, range: 96, solid: false },
+  ],
   guard: { startX: 405, minX: 350, maxX: 660, y: 300, speed: 74 },
   obstacles: [
     { x: 188, y: 179, width: 148, height: 66, type: "seat", solid: true },
@@ -251,12 +255,21 @@ export function drawLevel(context, level, sceneTime = 0) {
   context.fillRect(881, 265, 55, 126);
   context.fillStyle = "#193b32";
   context.fillRect(level.exit.x, level.exit.y, level.exit.width, level.exit.height);
-  context.fillStyle = "#5faf75";
-  context.fillRect(level.exit.x + 5, level.exit.y + 5, level.exit.width - 10, level.exit.height - 10);
-  context.fillStyle = "#d9edb1";
-  context.fillRect(level.exit.x + 11, level.exit.y + 12, 4, 80);
-  context.fillStyle = "#214933";
-  context.fillRect(level.exit.x + 28, level.exit.y + 50, 5, 5);
+  if (level.exit.open) {
+    context.fillStyle = "#0c171c";
+    context.fillRect(level.exit.x + 5, level.exit.y + 5, level.exit.width - 10, level.exit.height - 10);
+    context.fillStyle = "#397956";
+    context.fillRect(level.exit.x + 6, level.exit.y + 6, 9, level.exit.height - 12);
+    context.fillStyle = "#a9d88a";
+    context.fillRect(level.exit.x + 9, level.exit.y + 12, 3, 80);
+  } else {
+    context.fillStyle = "#5faf75";
+    context.fillRect(level.exit.x + 5, level.exit.y + 5, level.exit.width - 10, level.exit.height - 10);
+    context.fillStyle = "#d9edb1";
+    context.fillRect(level.exit.x + 11, level.exit.y + 12, 4, 80);
+    context.fillStyle = "#214933";
+    context.fillRect(level.exit.x + 28, level.exit.y + 50, 5, 5);
+  }
   context.fillStyle = "#b9e6aa";
   context.font = "bold 11px monospace";
   context.fillText("EXIT", level.exit.x + 9, level.exit.y - 7);

@@ -46,6 +46,7 @@ function startLevel() {
   detection = 0;
   score = 0;
   message = "";
+  FIRST_LEVEL.exit.open = false;
   setState(GAME_STATES.PLAYING);
 }
 
@@ -71,6 +72,66 @@ function finishLevel(nextState) {
     score = 100 + Math.max(0, 300 - Math.floor(elapsed)) + (detection === 0 ? 100 : 0);
   }
   setState(nextState);
+  if (nextState === GAME_STATES.WIN) {
+    window.dispatchEvent(new CustomEvent("level-complete", {
+      detail: { level: 1, score },
+    }));
+  }
+}
+
+function findNearbyInteractable() {
+  const playerX = player.x + player.width / 2;
+  const playerY = player.y + player.height / 2;
+  let nearest = null;
+  let nearestDistance = Infinity;
+
+  for (const target of FIRST_LEVEL.interactables) {
+    const closestX = Math.max(target.x, Math.min(playerX, target.x + target.width));
+    const closestY = Math.max(target.y, Math.min(playerY, target.y + target.height));
+    const distance = Math.hypot(playerX - closestX, playerY - closestY);
+    if (distance <= target.range && distance < nearestDistance) {
+      nearest = target;
+      nearestDistance = distance;
+    }
+  }
+  return nearest;
+}
+
+function interactWith(target) {
+  if (target.id === "exit") {
+    FIRST_LEVEL.exit.open = !FIRST_LEVEL.exit.open;
+    message = FIRST_LEVEL.exit.open
+      ? "Door unlatched. Press W at the exit to leave."
+      : "Exit door closed.";
+  } else if (target.id === "luggage") {
+    message = "The luggage cart is locked tight.";
+  }
+}
+
+function drawInteractionPrompt(target) {
+  const isExit = target.id === "exit";
+  const prompt = isExit
+    ? `${FIRST_LEVEL.exit.open ? "SPACE · CLOSE DOOR" : "SPACE · OPEN DOOR"}  /  W · EXIT`
+    : "SPACE · CHECK LUGGAGE";
+  context.save();
+  context.strokeStyle = "#f4d77e";
+  context.lineWidth = 2;
+  context.setLineDash([5, 4]);
+  context.strokeRect(target.x - 3, target.y - 3, target.width + 6, target.height + 6);
+  context.setLineDash([]);
+  context.font = "bold 12px monospace";
+  const promptWidth = context.measureText(prompt).width + 16;
+  const promptX = Math.max(8, Math.min(
+    target.x + target.width / 2 - promptWidth / 2,
+    canvas.width - promptWidth - 8,
+  ));
+  const promptY = Math.max(18, target.y - 12);
+  context.fillStyle = "rgba(8, 13, 17, 0.9)";
+  context.fillRect(promptX, promptY - 17, promptWidth, 22);
+  context.fillStyle = "#f4d77e";
+  context.textAlign = "center";
+  context.fillText(prompt, promptX + promptWidth / 2, promptY - 2);
+  context.restore();
 }
 
 function update(deltaTime) {
@@ -83,27 +144,36 @@ function update(deltaTime) {
   if (state !== GAME_STATES.PLAYING) return;
 
   elapsed += deltaTime;
+  if (wasPressed("KeyW") && overlaps(player, FIRST_LEVEL.exit)) {
+    finishLevel(GAME_STATES.WIN);
+    return;
+  }
   if (wasPressed("KeyS")) {
     const changed = toggleHiding(player, FIRST_LEVEL.hideSpots);
     if (!changed) message = "Move into a marked HIDE area first.";
     else message = player.hidden ? "Hidden in cover." : "";
   }
+  if (wasPressed("Space")) {
+    const target = findNearbyInteractable();
+    if (target) interactWith(target);
+  }
 
   updatePlayer(player, {
     left: isDown("KeyA", "ArrowLeft"),
     right: isDown("KeyD", "ArrowRight"),
-    up: isDown("KeyW", "ArrowUp"),
+    up: isDown("KeyW", "ArrowUp") && !overlaps(player, FIRST_LEVEL.exit),
     down: isDown("ArrowDown"),
   }, deltaTime, FIRST_LEVEL);
+  if (wasPressed("KeyW") && overlaps(player, FIRST_LEVEL.exit)) {
+    finishLevel(GAME_STATES.WIN);
+    return;
+  }
   updateGuard(guard, deltaTime);
   detection = measureDetection(player, guard, FIRST_LEVEL.hideSpots);
 
   if (detection >= 100) {
     finishLevel(GAME_STATES.LOSE);
     return;
-  }
-  if (overlaps(player, FIRST_LEVEL.exit)) {
-    finishLevel(GAME_STATES.WIN);
   }
 }
 
@@ -174,6 +244,11 @@ function draw() {
     context.textAlign = "center";
     context.fillText(message, canvas.width / 2, 32);
     context.textAlign = "left";
+  }
+
+  if (state === GAME_STATES.PLAYING) {
+    const nearbyTarget = findNearbyInteractable();
+    if (nearbyTarget) drawInteractionPrompt(nearbyTarget);
   }
 
   if (debugCollision) {

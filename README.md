@@ -26,12 +26,13 @@ You can open `index.html` directly in a modern browser. If the browser blocks Ja
 
 - **A / Left Arrow** — move left
 - **D / Right Arrow** — move right
-- **W / Up Arrow** — move up into another lane
+- **W / Up Arrow** — move up; press **W** while overlapping the exit door to complete the level
 - **S** — hide or leave cover when inside a marked `HIDE` area
+- **Space** — interact with a nearby door or luggage cart
 - **Esc** — pause or resume
 - **B** — toggle collision-box debug mode
 
-Move into a yellow marked hiding area and press **S** to become hidden. The guard cannot detect you while you are hidden. Stay out of the guard's red field of view and touch the green exit door to clear the compartment.
+Move into a yellow marked hiding area and press **S** to become hidden. The guard cannot detect you while you are hidden in that area. Stay out of the guard's red field of view, then stand at the green exit and press **W** to clear the compartment. Nearby interactable objects show a prompt.
 
 ## Project files
 
