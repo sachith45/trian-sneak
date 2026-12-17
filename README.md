@@ -17,13 +17,7 @@ The other five levels, cameras, moving obstacles, sound, and saved level progres
 
 ## Run locally
 
-No packages or build step are needed. From the project folder, start a local web server:
-
-```sh
-python3 -m http.server 8000
-```
-
-Then open <http://localhost:8000> in a modern browser. Serving the files locally is recommended because the game uses JavaScript modules.
+You can open `index.html` directly in a modern browser. If the browser blocks JavaScript modules when opening a local file, open the project folder in VS Code and use the **Live Server** extension: right-click `index.html` and choose **Open with Live Server**. No packages or build step are needed.
 
 ## Controls
 
@@ -38,7 +32,8 @@ Move into a yellow marked hiding area and press **S** to become hidden. The guar
 ## Project files
 
 - `index.html` — page structure, HUD, buttons, and Canvas
-- `styles.css` — responsive layout and visual styling
+- `css/style.css` — responsive layout and visual styling
+- `js/main.js` — browser entry point for the game
 - `src/main.js` — game loop and overall state (menu, playing, paused, win, lose)
 - `src/input.js` — keyboard input
 - `src/player.js` — player movement and drawing
